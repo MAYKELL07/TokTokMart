@@ -2,12 +2,11 @@
 
 TokTokMart is a shop-management game. Serve customers, restock shelves, and clear hazards before closing. Every fifth shift brings a boss encounter.
 
-Open the project in **Unity 6.3 LTS (6000.3.9f1)**. Open [the TokTokMart scene](Assets/TokTokMart/Scenes/TokTokMart.unity) and press Play. Use **WASD** or the arrow keys to move, **Shift** to sprint, **E** or **Space** to interact, and **Esc** for settings. Touch controls are available under **Settings → Gameplay**.
+Open **TokTokMart** in Unity Hub with **Unity 6.3 LTS (6000.3.9f1)**. Open [the gameplay scene](Assets/GokilKisah/Scenes/TokMartPitch.unity) and press Play.
 
-## Editing
+- **WASD** or arrow keys to move, **Shift** to sprint, **E** or **Space** to interact, and **Esc** for settings.
+- Enable touch controls under **Settings → Gameplay**.
+- **TokTokMart → UI → Open UI Layout Editor** previews the menus, punch cards, HUD, and editable task layouts. See [Editing the UI](UI-ADJUSTMENTS.md).
+- Use **File → Build Profiles** to configure a player build.
 
-- **TokTokMart → UI → Open UI Layout Editor** previews the menu, punch cards, HUD, settings, and minigames. See [the UI editing guide](UI-ADJUSTMENTS.md).
-- Edit the shop in the Unity Hierarchy. The **Shop** object contains fixtures, colliders, interaction points, and reusable characters and hazards. The **Shift Controller** connects the authored scene and screens to gameplay.
-- The main scene and punch-card prefab are versioned with their Unity metadata. Commit each moved asset together with its `.meta` file.
-
-Use **File → Build Profiles** to build for the configured platform. See [the art and audio credits](Assets/TokTokMart/ASSET-CREDITS.md) for ownership and license information.
+See the [art and audio credits](Assets/GokilKisah/ASSET-CREDITS.md) and [historical release notes](RELEASE-NOTES-0.5.0.md).

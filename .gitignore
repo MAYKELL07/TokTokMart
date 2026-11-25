@@ -128,3 +128,7 @@ Tools/*.local.json
 
 # Local editable-UI recovery snapshots
 /UI-Backups/
+
+# Generated local verification captures
+/Verification/TestPerf/
+/Verification/TestPolish/frames/
