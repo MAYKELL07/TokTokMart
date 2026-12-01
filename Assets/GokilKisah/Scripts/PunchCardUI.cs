@@ -7,12 +7,11 @@ namespace GokilKisah
     public sealed class PunchCardUI : MonoBehaviour
     {
         public const string ResourcePath = "TokMartPunchCardUI";
+        internal const int LastShift = 10000;
 
         static readonly Color Navy = new Color32(17, 39, 47, 255);
-        static readonly Color Teal = new Color32(31, 97, 95, 255);
         static readonly Color Cream = new Color32(255, 245, 213, 255);
-        static readonly Color Gold = new Color32(255, 190, 55, 255);
-        static readonly Color Coral = new Color32(167, 52, 76, 255);
+        static readonly Color Gold = new Color32(255, 192, 33, 255);
         static readonly Color Muted = new Color32(181, 197, 193, 255);
         static readonly Color32 TileMuted = new Color32(42, 67, 72, 255);
 
@@ -30,9 +29,10 @@ namespace GokilKisah
         [SerializeField] Text[] starThresholds = new Text[3];
         [SerializeField] RawImage[] resultStars = new RawImage[3];
         [SerializeField] RectTransform map, results, loading, loadingFill;
-        [SerializeField] Text pageText, shiftLabel, shiftTitle, shiftHint, shiftTargets, shiftTime;
+        [SerializeField] Text pageText, shiftLabel, shiftTitle, shiftHint, shiftTargets, shiftTime, punchLabel;
         [SerializeField] Text resultHeading, primaryLabel, resultFailure, resultTimeLabel, resultTime;
         [SerializeField] RawImage cardArt;
+        [SerializeField] PunchCardIntake intake;
         [SerializeField] Button previous, next, punch, back, replay, primary, levelSelect;
         [SerializeField] CanvasGroup loadingGroup;
         readonly Vector3[] starScales = new Vector3[3];
@@ -49,7 +49,7 @@ namespace GokilKisah
             }
             previous.onClick.AddListener(() => turnPage(-1));
             next.onClick.AddListener(() => turnPage(1));
-            punch.onClick.AddListener(() => start());
+            intake.Connect(map, punch, start);
             back.onClick.AddListener(() => closeMap());
             primary.onClick.AddListener(() => result(0));
             replay.onClick.AddListener(() => result(1));
@@ -101,15 +101,16 @@ namespace GokilKisah
                 int level = first + i;
                 bool canPlay = level <= unlocked;
                 var tile = tiles[i];
+                tile.button.gameObject.SetActive(level <= LastShift);
                 tile.background.color = level == selected ? Gold : canPlay ? Cream : (Color)TileMuted;
                 tile.button.interactable = canPlay;
                 tile.title.color = canPlay ? Navy : Muted;
-                tile.title.text = "SHIFT " + level.ToString("00");
-                tile.status.text = !canPlay ? "LOCKED" : level % 5 == 0 ? "BOSS SHIFT" : "";
-                tile.status.color = canPlay ? Coral : Muted;
+                tile.title.text = canPlay ? "SHIFT " + level.ToString("00") : "LOCKED";
+                tile.status.text = new ShiftTargets(level).Title;
+                tile.status.color = canPlay ? Navy : Muted;
                 int earned = canPlay ? stars(level) : 0;
                 for (int j = 0; j < tile.stars.Length; j++)
-                    tile.stars[j].color = j < earned ? Color.white : new Color(.19f, .24f, .24f, .31f);
+                    tile.stars[j].color = j < earned ? Color.white : new Color(.45f, .42f, .34f, .9f);
             }
 
             var target = new ShiftTargets(selected);
@@ -121,15 +122,16 @@ namespace GokilKisah
                 + "\n" + target.clean + " spill" + (target.clean == 1 ? "" : "s");
             int seconds = Mathf.CeilToInt(target.duration);
             string closing = seconds / 60 + ":" + (seconds % 60).ToString("00");
-            shiftTime.text = string.IsNullOrEmpty(boss) ? "CLOSES IN  " + closing : boss.ToUpperInvariant() + "  /  " + closing;
+            shiftTime.text = string.IsNullOrEmpty(boss) ? "CLOSING IN " + closing : boss.ToUpperInvariant() + "  /  " + closing;
             punch.interactable = selected <= unlocked;
-            pageText.text = "SHIFTS " + first + " – " + (first + tiles.Length - 1);
+            punchLabel.text = "PLAY SHIFT " + selected;
+            pageText.text = "SHIFTS " + first + " – " + Mathf.Min(LastShift, first + tiles.Length - 1);
             previous.interactable = first > 1;
-            next.interactable = first + tiles.Length <= unlocked;
+            next.interactable = first + tiles.Length <= Mathf.Min(LastShift, unlocked);
         }
 
         public void BindResults(int level, bool won, ShiftScore score, string failure,
-            int stocked, int cleaned, int hazards, int served, float elapsed)
+            int stocked, int cleaned, int hazards, int hazardsRemaining, int served, float elapsed)
         {
             resultHeading.text = "SHIFT <color=#C70000><size=77>" + level.ToString("00")
                 + "</size></color>" + (won ? " COMPLETE!" : " CLOSED");
@@ -137,16 +139,19 @@ namespace GokilKisah
             starThresholds[1].text = score.twoStars + "\nPTS";
             starThresholds[2].text = score.threeStars + "\nPTS";
             for (int i = 0; i < resultStars.Length; i++) resultStars[i].gameObject.SetActive(i < score.stars);
-            taskTotals[0].text = stocked.ToString();
-            taskTotals[1].text = cleaned.ToString();
-            taskTotals[2].text = hazards.ToString();
-            taskTotals[3].text = served.ToString();
+            var targets = new ShiftTargets(level);
+            taskTotals[0].text = TaskTotal(stocked, targets.stock);
+            taskTotals[1].text = TaskTotal(cleaned, targets.clean);
+            taskTotals[2].text = TaskTotal(hazards, hazards + hazardsRemaining);
+            taskTotals[3].text = TaskTotal(served, targets.serve);
             resultFailure.text = won ? "" : failure;
             resultTimeLabel.text = won ? "Complete shift in:" : "Time in shop:";
             int seconds = Mathf.Max(0, Mathf.FloorToInt(elapsed));
             resultTime.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
-            primaryLabel.text = won ? "NEXT SHIFT " + (level + 1) : "RETRY SHIFT " + level;
+            primaryLabel.text = won && level < LastShift ? "NEXT SHIFT " + (level + 1) : "RETRY SHIFT " + level;
         }
 
+        static string TaskTotal(int done, int goal) =>
+            "<color=#11272F><size=32>x</size></color> " + done + "<color=#11272F><size=36>/" + goal + "</size></color>";
     }
 }

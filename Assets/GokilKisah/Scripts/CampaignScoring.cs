@@ -19,7 +19,7 @@ namespace GokilKisah
             PlayerPrefs.Save();
         }
         void OpenLevelMap()
-        {chosenLevel=0;mapSelection=Mathf.Clamp(PlayerPrefs.GetInt(LevelSave,1),1,HighestUnlocked);mapPage=(mapSelection-1)/LevelsPerPage;levelMapOpen=true;}
+        {chosenLevel=0;mapSelection=Mathf.Clamp(PlayerPrefs.GetInt(LevelSave,1),1,Mathf.Min(HighestUnlocked,PunchCardUI.LastShift));mapPage=(mapSelection-1)/LevelsPerPage;levelMapOpen=true;mapVisualDirty=true;}
         void DrawStars(Rect r,int earned,string id,int size=50)
         {using(NativeUiScope(id,"Three stars")){for(int i=0;i<3;i++){GUI.color=i<earned?Color.white:new Color(.25f,.30f,.29f,.45f);EditableTexture(new Rect(r.x+i*(size+9),r.y,size,size),InvoiceStar(),ScaleMode.ScaleToFit);}GUI.color=Color.white;}}
         static string ClockText(float seconds){int n=Mathf.CeilToInt(Mathf.Max(0,seconds));return (n/60)+":"+(n%60).ToString("00");}
