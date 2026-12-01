@@ -34,7 +34,7 @@ namespace TokTokMart
             if (showResults && resultsVisualDirty)
             {
                 punchCards.BindResults(CurrentLevel, levelWon, Rating(levelWon), levelFailure,
-                    stockActions, hazardsCleared, droppedStockPickedUp, served, shiftTime);
+                    stockActions, hazardsCleared, droppedStockPickedUp, droppedStock.Count, served, shiftTime);
                 resultsVisualDirty = false;
             }
             if (!showMap) mapVisualDirty = true;
@@ -45,7 +45,7 @@ namespace TokTokMart
         void SelectPunchTile(int localIndex)
         {
             int level = mapPage * LevelsPerPage + localIndex + 1;
-            if (level > HighestUnlocked) return;
+            if (level > Mathf.Min(PunchCardScreens.LastShift, HighestUnlocked)) return;
             mapSelection = level;
             mapVisualDirty = true;
             PlaySound("Click", .55f);
@@ -54,14 +54,14 @@ namespace TokTokMart
         void TurnPunchPage(int direction)
         {
             int page = mapPage + direction;
-            if (page < 0 || page * LevelsPerPage + 1 > HighestUnlocked) return;
+            if (page < 0 || page * LevelsPerPage + 1 > Mathf.Min(PunchCardScreens.LastShift, HighestUnlocked)) return;
             mapPage = page;
             SelectPunchTile(0);
         }
 
         void PunchIn()
         {
-            if (mapSelection > HighestUnlocked) return;
+            if (!mainMenu || !levelMapOpen || mapSelection > Mathf.Min(PunchCardScreens.LastShift, HighestUnlocked)) return;
             chosenLevel = mapSelection;
             levelMapOpen = false;
             mainMenu = false;
@@ -84,7 +84,7 @@ namespace TokTokMart
                 OpenLevelMap();
                 return;
             }
-            int target = button == 0 && levelWon ? CurrentLevel + 1 : CurrentLevel;
+            int target = button == 0 && levelWon && CurrentLevel < PunchCardScreens.LastShift ? CurrentLevel + 1 : CurrentLevel;
             QueueShiftTransition(() => BeginCampaignLevel(target, campaignPersistence));
         }
 
