@@ -1,12 +1,24 @@
 # Editing the TokTokMart UI
 
-1. Open [TokMartPitch](Assets/GokilKisah/Scenes/TokMartPitch.unity) with Play Mode stopped.
-2. Choose **TokTokMart → UI → Open UI Layout Editor**.
-3. Select a scene screen to preview it. Expand **TokMartEditableUI → Design (1600 × 900)** in the Hierarchy. Use the Rect tool (**T**) or the Inspector to adjust layout. Move whole button groups to keep artwork and click areas together.
-4. Save the scene with **Ctrl+S** and enter Play Mode to check your edits.
+Open **TokTokMart â†’ UI â†’ Open UI Layout Editor** while the game is stopped. Choose a screen and edit its actual objects in the Hierarchy or Inspector. Use the Rect tool (**T**) to move a whole button group so the art and hit area stay together.
 
-**Choose a Shift**, **Shift Results**, and **Shift Transition** open the [punch-card prefab](Assets/GokilKisah/Resources/TokMartPunchCardUI.prefab) in Prefab Mode. Save the prefab with **Ctrl+S**, then click **Return to Scene Canvas** to edit another screen.
+## Where UI edits are saved
 
-**Bind Game Data** connects a Canvas element to a changing value such as a counter or timer. **Animate Layout** controls movement and sizing of elements such as gauges. **Hide From Game** hides an element and its children in preview and play. The layout editor also exposes the main-menu fade and credits text.
+| Screen | Edit here |
+| --- | --- |
+| Main Menu, Character Select, Shift Briefing, HUD, Touch HUD, Checkout, Cleaning, Game Over, Settings and Credits | The **Game UI Canvas** in [MainShop](Assets/GokilKisah/Scenes/MainShop.unity) |
+| Choose a Shift, Shift Results and Shift Transition | [TokMartPunchCardUI.prefab](Assets/GokilKisah/Resources/UI/TokMartPunchCardUI.prefab) |
+| Restock | [TokMartRestockUI.prefab](Assets/GokilKisah/Resources/UI/TokMartRestockUI.prefab) |
+| Saved iterations, including the original restock screen | **Stored Canvas Layouts** in the editor window |
 
-The release-polish restock minigame builds its layout during play. Its row logic and design are in [RestockPanel.cs](Assets/GokilKisah/Scripts/RestockPanel.cs).
+The focus-loss pause message reuses the authored Shift Briefing panel.
+
+The [stored Canvas template](Assets/GokilKisah/Archive/UI/TokMartEditableUI.prefab) is also available under **Stored Canvas Layouts**. It is a separate template. Edit the scene Canvas to change the UI that MainShop currently loads.
+
+## Previewing and saving
+
+Scene previews use the same screen visibility rules as Play Mode. **Touch layout**, **Settings during a shift**, and **Show alerts and task progress** expose alternate states. Text, artwork, and positions in Edit Mode are the authored values. During Play Mode, live counters, timers, progress fills, and responsive layout use actual gameplay values and the window size.
+
+**Clear Preview** restores the original object visibility. Saving, switching prefab stages, and entering Play Mode also clear the preview. Use **Save and Play** to check a saved layout at the gameâ€™s current resolution. **Validate UI References** checks Canvas bindings and prefab references without changing scene or asset files.
+
+**Bind Game Data** updates the properties that still match their authored defaults, such as the text of a counter. Changing a color, font, or texture keeps your authored choice. **Animate Layout** allows the binding to offset or resize a gauge or other moving element. **Hide From Game** hides a Canvas element and its children in previews and gameplay. Use **Disable Interaction** on a button or slider to keep it disabled across gameplay states.

@@ -1,3 +1,3 @@
-# Historical migration scripts
+# Historical project tools
 
-These one-off source patch scripts document earlier prototypes. They are not part of setup, builds or normal development. Do not run them against the current project: they target old file contents. Use Git history to understand their original changes.
+These scripts record earlier migrations and reference the source layout used for those releases. The current project uses the Unity Editor tools under Assets/GokilKisah/Editor. See the [project layout](../../README.md#project-layout).

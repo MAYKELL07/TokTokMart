@@ -1,6 +1,6 @@
 # TokTokMart — November 11 gameplay update
 
-The active scene is `Assets/GokilKisah/Scenes/TokMartPitch.unity`. The editable Canvas remains the default UI. The backup before these changes is under `UI-Backups/Before-Nov11-Gameplay-*`.
+The active scene is `Assets/GokilKisah/Scenes/MainShop.unity`. The editable Canvas remains the default UI. The backup before these changes is under `UI-Backups/Before-Nov11-Gameplay-*`.
 
 ## Shift loop
 

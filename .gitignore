@@ -132,3 +132,8 @@ Tools/*.local.json
 # Generated local verification captures
 /Verification/TestPerf/
 /Verification/TestPolish/frames/
+
+# Local Windows player exports and Unity build-only support folders
+/TokTokMart_*Win/
+/*_BurstDebugInformation_DoNotShip/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/

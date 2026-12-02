@@ -1,0 +1,274 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GokilKisah
+{
+    public sealed class RestockPanel : MonoBehaviour
+    {
+        public const string ResourcePath = "UI/TokMartRestockUI";
+        public const int PackCount = 3;
+
+        [SerializeField] Image[] slots = new Image[PackCount], trays = new Image[PackCount];
+        [SerializeField] Text[] slotHints = new Text[PackCount];
+        [SerializeField] Image[] placed = new Image[PackCount], packArtwork = new Image[PackCount];
+        [SerializeField] Button cancelButton;
+        [SerializeField] Text counter, instruction;
+        [SerializeField] Color filledSlot = new Color32(34, 106, 98, 255);
+
+        readonly RestockDragItem[] packs = new RestockDragItem[PackCount];
+        readonly Color[] emptySlots = new Color[PackCount];
+        RestockDragItem dragging;
+        Func<int, int, bool> placePack;
+        string readyInstruction;
+
+        public static RestockPanel Create(Transform parent, Func<int, int, bool> place, Action cancel)
+        {
+            var prefab = Resources.Load<GameObject>(ResourcePath);
+            if (!prefab) throw new InvalidOperationException("The authored restock UI prefab is missing.");
+            var panel = Instantiate(prefab, parent).GetComponent<RestockPanel>();
+            panel.Connect(place, cancel);
+            panel.Close();
+            return panel;
+        }
+
+        void Connect(Func<int, int, bool> place, Action cancel)
+        {
+            placePack = place;
+            readyInstruction = instruction.text;
+            cancelButton.onClick.AddListener(() => cancel());
+            for (int i = 0; i < PackCount; i++)
+            {
+                emptySlots[i] = slots[i].color;
+                packs[i] = trays[i].gameObject.AddComponent<RestockDragItem>();
+                packs[i].Bind(this, i, trays[i], packArtwork[i]);
+            }
+        }
+
+        public void Open(int shelf, int firstSlot, bool allowDrag)
+        {
+            gameObject.SetActive(true);
+            dragging = null;
+            for (int i = 0; i < PackCount; i++)
+            {
+                slots[i].color = emptySlots[i];
+                slotHints[i].gameObject.SetActive(true);
+                placed[i].gameObject.SetActive(false);
+                var product = ReleaseShopArt.Product(ReleaseShopArt.ShelfProduct(shelf, firstSlot + i));
+                packs[i].ResetPack(product, allowDrag);
+            }
+            SetProgress(0);
+            instruction.text = readyInstruction;
+        }
+
+        public void ShowPlacement(int pack, int slot)
+        {
+            slots[slot].color = filledSlot;
+            slotHints[slot].gameObject.SetActive(false);
+            placed[slot].sprite = packs[pack].Artwork;
+            placed[slot].gameObject.SetActive(true);
+            packs[pack].gameObject.SetActive(false);
+            instruction.text = readyInstruction;
+        }
+
+        public void SetProgress(int done) => counter.text = done + " / " + PackCount;
+
+        public void Resume() => gameObject.SetActive(true);
+
+        public void Close()
+        {
+            if (dragging) dragging.ResetDrag();
+            dragging = null;
+            gameObject.SetActive(false);
+        }
+
+        internal bool BeginDrag(RestockDragItem item)
+        {
+            if (dragging) return false;
+            dragging = item;
+            return true;
+        }
+
+        internal void EndDrag(RestockDragItem item, Vector2 screen, Camera eventCamera)
+        {
+            if (dragging != item) return;
+            dragging = null;
+            for (int slot = 0; slot < PackCount; slot++)
+            {
+                if (slots[slot].gameObject.activeInHierarchy &&
+                    RectTransformUtility.RectangleContainsScreenPoint(slots[slot].rectTransform, screen, eventCamera) &&
+                    placePack(item.Index, slot)) return;
+            }
+            instruction.text = "Drop the stock into an empty shelf slot.";
+        }
+    }
+
+    sealed class RestockDragItem : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        RestockPanel owner;
+        RectTransform rect;
+        Image art;
+        Vector2 home, grabOffset;
+        int? pointer;
+        Image hitArea;
+        Color trayColor;
+        public Sprite Artwork => art.sprite;
+        public int Index { get; private set; }
+
+        internal void Bind(RestockPanel panel, int index, Image tray, Image artwork)
+        {
+            owner = panel;
+            Index = index;
+            rect = tray.rectTransform;
+            art = artwork;
+            hitArea = tray;
+            home = rect.anchoredPosition;
+            trayColor = tray.color;
+        }
+
+        internal void ResetPack(Sprite sprite, bool allowDrag)
+        {
+            ResetDrag();
+            art.sprite = sprite;
+            hitArea.raycastTarget = allowDrag;
+            gameObject.SetActive(true);
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => CapturePointer(eventData);
+        public void OnBeginDrag(PointerEventData eventData) => CapturePointer(eventData);
+
+        void CapturePointer(PointerEventData eventData)
+        {
+            if (pointer.HasValue || !hitArea.raycastTarget ||
+                eventData.button != PointerEventData.InputButton.Left ||
+                !PointerPosition(eventData, eventData.pressPosition, out var press) || !owner.BeginDrag(this)) return;
+            grabOffset = press - rect.anchoredPosition;
+            pointer = eventData.pointerId;
+            hitArea.color = Color.clear;
+            transform.SetAsLastSibling();
+            OnDrag(eventData);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (pointer != eventData.pointerId) return;
+            if (PointerPosition(eventData, eventData.position, out var point))
+                rect.anchoredPosition = point - grabOffset;
+        }
+
+        bool PointerPosition(PointerEventData data, Vector2 screen, out Vector2 point) =>
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rect.parent, screen, data.pressEventCamera, out point);
+
+        public void OnPointerUp(PointerEventData eventData) => ReleasePointer(eventData);
+        public void OnEndDrag(PointerEventData eventData) => ReleasePointer(eventData);
+
+        void ReleasePointer(PointerEventData eventData)
+        {
+            if (pointer != eventData.pointerId) return;
+            ResetDrag();
+            owner.EndDrag(this, eventData.position, eventData.pressEventCamera);
+        }
+
+        internal void ResetDrag()
+        {
+            pointer = null;
+            rect.anchoredPosition = home;
+            hitArea.color = trayColor;
+        }
+    }
+
+    public sealed partial class StoreGameController
+    {
+        RestockPanel restockPanel;
+        bool restockViewNeedsReset;
+        readonly int[] restockPackBySlot = new int[RestockPanel.PackCount];
+        int restockFirstSlot, usedRestockPacks;
+
+        void PrepareRestock()
+        {
+            restockFirstSlot = shelfStock[skillTarget];
+            usedRestockPacks = 0;
+            Array.Fill(restockPackBySlot, -1);
+            restockViewNeedsReset = true;
+        }
+
+        void RefreshRestockPanel()
+        {
+            bool visible = skillType == 0 && selected && !mainMenu && !settingsOpen && !autoPaused &&
+                !levelResults && !shiftBriefOpen && !scoreGuideOpen && !gameOver;
+            if (!visible)
+            {
+                if (restockPanel && restockPanel.gameObject.activeSelf) restockPanel.Close();
+                return;
+            }
+            if (!restockPanel)
+            {
+                restockPanel = RestockPanel.Create(transform, TryPlaceRestockPack, CancelCurrentTask);
+                if (!restockViewNeedsReset) PrepareRestock();
+            }
+            if (restockViewNeedsReset)
+            {
+                restockPanel.Open(skillTarget, restockFirstSlot, !replay);
+                for (int slot = 0; slot < RestockPanel.PackCount; slot++)
+                    if (restockPackBySlot[slot] >= 0) restockPanel.ShowPlacement(restockPackBySlot[slot], slot);
+                restockPanel.SetProgress(taskCombo);
+                restockViewNeedsReset = false;
+            }
+            else if (!restockPanel.gameObject.activeSelf) restockPanel.Resume();
+        }
+
+        // Scripted replays use the same validation as drag-and-drop.
+        bool PlaceRestockPack()
+        {
+            int pack = 0, slot = 0;
+            while (pack < RestockPanel.PackCount && (usedRestockPacks & (1 << pack)) != 0) pack++;
+            while (slot < RestockPanel.PackCount && restockPackBySlot[slot] >= 0) slot++;
+            return TryPlaceRestockPack(pack, slot);
+        }
+
+        bool TryPlaceRestockPack(int pack, int slot)
+        {
+            if (skillType != 0 || !carryingCrate || pack < 0 || pack >= RestockPanel.PackCount ||
+                slot < 0 || slot >= RestockPanel.PackCount || restockPackBySlot[slot] >= 0 ||
+                (usedRestockPacks & (1 << pack)) != 0) return false;
+
+            usedRestockPacks |= 1 << pack;
+            restockPackBySlot[slot] = pack;
+            taskCombo++;
+            skillScans = taskCombo;
+            PlaySound("Stock");
+            if (restockPanel && !restockViewNeedsReset)
+            {
+                restockPanel.ShowPlacement(pack, slot);
+                restockPanel.SetProgress(taskCombo);
+            }
+            if (taskCombo < RestockPanel.PackCount) return true;
+
+            shelfStock[skillTarget] = ShelfCapacity(skillTarget);
+            carryingCrate = false;
+            stockActions++;
+            SetStep("03 / CHECKOUT", "Add up the customer's receipt at the till.");
+            FinishStoreTask("Shelf restocked");
+            if (restockPanel) restockPanel.Close();
+            return true;
+        }
+
+        void CancelCurrentTask()
+        {
+            skillType = -1;
+            taskCombo = 0;
+            playerVelocity = Vector2.zero;
+            Toast("Task cancelled");
+        }
+
+        void FinishStoreTask(string feedback)
+        {
+            skillType = -1;
+            chaos = Mathf.Max(0, chaos - (campaignActive && Targets.focus == ShiftFocus.Chaos ? 12 : 6));
+            Toast(feedback);
+            MobileHaptics.Pulse(35);
+            EnsureShiftCleanupWork();
+        }
+    }
+}
