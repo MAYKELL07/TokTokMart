@@ -107,7 +107,7 @@ namespace GokilKisah
             int newCan=UnityEngine.Random.Range(0,cans.Length-1); if(newCan>=canIndex) newCan++; canIndex=newCan; can=cans[newCan];
             ResetSceneState();
             ResetCustomers();ResetActiveEncounter(next);
-            ResetPartner();ResetShopMishaps();
+            ResetPartner();ResetShopMishaps();ResetShiftEvent();
             switch(next)
             {
                 case Encounter.Store: SetStep("01 / COLLECT A CRATE","Go to the stockroom, restock a shelf, scan a checkout and clear a spill."); break;
@@ -131,6 +131,8 @@ namespace GokilKisah
             if(!replay&&!verificationRunning)
             {
                 Vector2 dir=touchMove; var kb=Keyboard.current;
+                if (skillType == 0) HandleRestockKeyboard(kb);
+                else ReadPartnerOrderKeys(kb);
                 if(kb?.aKey.isPressed==true||kb?.leftArrowKey.isPressed==true||heldKeys.Contains(KeyCode.A)||heldKeys.Contains(KeyCode.LeftArrow))dir.x--;
                 if(kb?.dKey.isPressed==true||kb?.rightArrowKey.isPressed==true||heldKeys.Contains(KeyCode.D)||heldKeys.Contains(KeyCode.RightArrow))dir.x++;
                 if(kb?.wKey.isPressed==true||kb?.upArrowKey.isPressed==true||heldKeys.Contains(KeyCode.W)||heldKeys.Contains(KeyCode.UpArrow))dir.y--;
@@ -145,6 +147,7 @@ namespace GokilKisah
             }
             if(skillType>=0) skillClock+=dt;
             if(!testing) { UpdateCustomers(dt); UpdateAI(dt); }
+            if (campaignActive && !testing && !verificationRunning && !replay) TickShiftEvent();
             UpdateEncounter(dt);
             if(canFlying) { flyingCan=Vector2.MoveTowards(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position),680*dt); if(Vector2.Distance(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position))<8)FinishBoReturn(); }
             TrackArtistMotion();
@@ -199,6 +202,7 @@ namespace GokilKisah
             if(!selected||practiceComplete||gameOver||levelResults||settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||replay && demoRoutine==null)return;
             if(skillType>=0) { AttemptSkill();return; }
             if(TryEncounterInteraction())return;
+            if (TryCollectDelivery()) return;
             int droppedIndex=NearestDroppedItem();
             if(droppedIndex>=0){PickUpDroppedItem(droppedIndex);return;}
             int spillIndex=NearestSpill();
@@ -232,6 +236,7 @@ namespace GokilKisah
             var shopper=CustomerAtRegister();
             if(shopper==null)return;
             if(campaignActive)foreach(int item in shopper.items)salesCents+=UnitPrice(item,shopper.basket);
+            CompleteExpressPickup(shopper);
             LeaveRegister(shopper);served++;chaos=Mathf.Max(0,chaos-2);PlaySound("TillPaid",.68f);
         }
         public void StartReplay(Encounter next) {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=StartCoroutine(Demo(next));}

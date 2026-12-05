@@ -13,7 +13,7 @@ namespace GokilKisah
             public Vector2 position, goal, motion;
             public ShopperState state;
             public float timer, scared, blocked, slipCooldown, speechUntil, yieldUntil;
-            public bool clumsy, spilled, droppedItem, exitingRegister, angry;
+            public bool clumsy, spilled, droppedItem, exitingRegister, angry, expressPickup;
             public string speech;
             public Vector2 detour;
             public float detourTime;
@@ -153,7 +153,11 @@ namespace GokilKisah
                 }
                 if(remaining<8)
                 {
-                    if(c.state==ShopperState.Entering)ChooseShelf(c);
+                    if(c.state==ShopperState.Entering)
+                    {
+                        if (c.expressPickup) JoinQueueOrLeave(c);
+                        else ChooseShelf(c);
+                    }
                     else if(c.state==ShopperState.Browsing)
                     {
                         c.state=ShopperState.Picking;c.timer=0;

@@ -13,6 +13,7 @@ namespace GokilKisah
         Vector2 playerVelocity;
         bool settingsOpen, autoPaused, focused=true, showPitchControls, showTouchControls, showNames, pauseOnFocusLoss=true;
         int settingsTab, frameCap=60, resolutionIndex=1;
+        internal static bool ReducedMotion { get; private set; }
         float masterVolume=.8f, musicVolume=.35f, effectsVolume=.7f, skillFlash, textScale=1;
         AudioSource musicSource, musicIncoming, effectsSource;
         AudioClip shopMusic, storefrontMusic, afterHoursMusic;
@@ -37,7 +38,8 @@ namespace GokilKisah
             LoadControlSettings();
             masterVolume=PlayerPrefs.GetFloat("TokMart.Master",.8f);musicVolume=PlayerPrefs.GetFloat("TokMart.Music",.35f);effectsVolume=PlayerPrefs.GetFloat("TokMart.Effects",.7f);
             showPitchControls=PlayerPrefs.GetInt("TokMart.Pitch",0)==1;
-            showTouchControls=UnityEngine.Device.Application.isMobilePlatform||PlayerPrefs.GetInt("TokMart.Touch",0)==1;
+            showTouchControls=PlayerPrefs.GetInt("TokMart.Touch",UnityEngine.Device.Application.isMobilePlatform?1:0)==1;
+            ReducedMotion = PlayerPrefs.GetInt("TokMart.ReducedMotion", 0) == 1;
             showNames=PlayerPrefs.GetInt("TokMart.Names",0)==1;
             textScale=PlayerPrefs.GetFloat("TokMart.Text",1);frameCap=PlayerPrefs.GetInt("TokMart.FPS",60);
             pauseOnFocusLoss=PlayerPrefs.GetInt("TokMart.Focus",1)==1;
@@ -127,6 +129,7 @@ namespace GokilKisah
         void SaveSettings()
         {
             SaveControlSettings();
+            PlayerPrefs.SetInt("TokMart.ReducedMotion", ReducedMotion ? 1 : 0);
             PlayerPrefs.SetFloat("TokMart.Master",masterVolume);PlayerPrefs.SetFloat("TokMart.Music",musicVolume);PlayerPrefs.SetFloat("TokMart.Effects",effectsVolume);
             PlayerPrefs.SetInt("TokMart.Pitch",showPitchControls?1:0);PlayerPrefs.SetInt("TokMart.Touch",showTouchControls?1:0);PlayerPrefs.SetInt("TokMart.Names",showNames?1:0);
             PlayerPrefs.SetInt("TokMart.Focus",pauseOnFocusLoss?1:0);PlayerPrefs.SetFloat("TokMart.Text",textScale);PlayerPrefs.SetInt("TokMart.FPS",frameCap);PlayerPrefs.Save();ApplyAudio();
@@ -157,7 +160,7 @@ namespace GokilKisah
         {
             if(shiftTransition!=null)return;
             if(escapeInputFrame==Time.frameCount)return;escapeInputFrame=Time.frameCount;
-            if(trainingMenu && mainMenu){trainingMenu=false;return;}
+            if((trainingMenu || onboardingOpen) && mainMenu){trainingMenu=onboardingOpen=false;return;}
             if(scoreGuideOpen){scoreGuideOpen=false;return;}if(levelMapOpen&&mainMenu){levelMapOpen=false;return;}
             if(skillType>=0&&!settingsOpen&&!replay)CancelCurrentTask();
             else SetSettingsOpen(!settingsOpen);
@@ -237,7 +240,8 @@ namespace GokilKisah
             if(shiftTransition!=null && shiftLoadProgress<.75f){GUI.matrix=Matrix4x4.identity;return;}
             if(mainMenu&&!cleanCaptureMode)
             {
-                if(trainingMenu)DrawTrainingMenu();
+                if(onboardingOpen)DrawOnboarding();
+                else if(trainingMenu)DrawTrainingMenu();
                 else DrawNovemberMenu();
                 GUI.matrix=Matrix4x4.identity;
                 return;
@@ -262,14 +266,27 @@ namespace GokilKisah
                 DrawStore();
                 if(selected)DrawShopperFeedback();
                 if(InTraining)DrawTrainingTarget();
+                else if (campaignActive && !replay) DrawShopTaskMarkers();
             }
             drawingWorldOverlay=false;GUI.matrix=canvas;
             GUI.enabled=!settingsOpen;
             bool gameplayHud=selected&&skillType<0&&!settingsOpen&&!autoPaused&&!shiftBriefOpen&&!scoreGuideOpen&&!gameOver;
-            if(gameplayHud){if(InTraining)DrawPracticeHud();else DrawNovemberHud();}
+            if (gameplayHud)
+            {
+                if (InTraining) DrawPracticeHud();
+                else
+                {
+                    DrawNovemberHud();
+                    if (campaignActive && !replay)
+                    {
+                        DrawPartnerOrders();
+                        DrawShiftEventHud();
+                    }
+                }
+            }
             GUI.enabled=!settingsOpen&&!replay;
-            if(showTouchControls&&gameplayHud)DrawMobileControls();
-            if(gameplayHud&&!showTouchControls&&!InTraining)DrawContextHint();
+            if(TouchControlsActive&&gameplayHud)DrawMobileControls();
+            if(gameplayHud&&!TouchControlsActive&&!InTraining)DrawContextHint();
             GUI.enabled=true;
             if(!selected&&!settingsOpen)DrawArcadeSelection();
             else if(gameOver&&!settingsOpen)DrawGameOver();
@@ -301,6 +318,7 @@ namespace GokilKisah
         {
             if(skillType>=0)return "Time the task";
             string encounterHint=ActiveInteractionLabel();if(encounterHint!=null)return encounterHint;
+            if (DeliveryInReach()) return "Collect delivery crate";
             if(NearestDroppedItem()>=0)return "Pick up fallen stock";
             if(NearestSpill()>=0)return "Mop the spill";
             if(StationInReach(shop.stockroom))return "Collect stock";
@@ -379,6 +397,12 @@ namespace GokilKisah
                     string totals="SERVED "+served+"/"+ServeGoal+"    /    RESTOCKED "+stockActions+"/"+StockGoal
                         +"    /    CLEANED "+hazardsCleared+"/"+CleanGoal+"    /    "+ClockText(shiftTime);
                     ArcadeText(new Rect(485,489,630,30),totals,16,arcadeCream,TextAnchor.MiddleCenter,uiKey:"FailureRecap");
+                    using (RuntimeUiScope("FailureScore", "Score on incomplete shifts"))
+                    {
+                        var score = Rating(false);
+                        Text(new Rect(485, 510, 630, 20), score.objectives + " / " + score.oneStar +
+                            " TASK POINTS  ·  BONUSES REQUIRE COMPLETION", 15, arcadeCream, FontStyle.Bold, TextAnchor.MiddleCenter);
+                    }
                 }
 
                 if(UiButton(new Rect(512,531,576,62),"RETRY SHIFT",arcadeGold,30,"Retry"))
@@ -446,11 +470,19 @@ namespace GokilKisah
                 Text(new Rect(641,617,270,35),"Text size",23,ink,FontStyle.Bold, uiKey:"StoreInterface_20333");
                 if(Button(new Rect(940,612,183,45),"Standard",textScale<1.1f?mint:new Color(.84f,.88f,.81f),18, uiKey:"StoreInterface_20418"))textScale=1;
                 if(Button(new Rect(1139,612,192,45),"Larger",textScale>1.1f?mint:new Color(.84f,.88f,.81f),18, uiKey:"StoreInterface_20543"))textScale=1.15f;
+                using (RuntimeUiScope("ReducedMotion", "Reduced motion setting"))
+                    if (UiButton(new Rect(641,674,690,54), ReducedMotion ? "REDUCED MOTION: ON" : "REDUCED MOTION: OFF",
+                        ReducedMotion ? mint : arcadeCream, 22)) ReducedMotion = !ReducedMotion;
             }
             else if(settingsTab==2)
             {
                 bool vibration=MobileHaptics.Enabled;ToggleRow(539,"Vibration","Mobile feedback for taps, tasks and stars.",ref vibration,uiKey:"MobileVibration");if(vibration!=MobileHaptics.Enabled){MobileHaptics.Enabled=vibration;if(vibration)MobileHaptics.Pulse(35);}
-                ToggleRow(236,"Touch controls","Joystick + hold Sprint + tap Interact. Customize in Controls.",ref showTouchControls, uiKey:"StoreInterface_20732");
+                bool touchEnabled = TouchControlsActive;
+                GUI.enabled = !TouchRequired;
+                ToggleRow(236,"Touch controls",TouchRequired ? "Touch controls are required with no keyboard connected." :
+                    "Joystick + hold Sprint + tap Interact. Customize in Controls.",ref touchEnabled, uiKey:"StoreInterface_20732");
+                GUI.enabled = true;
+                if (!TouchRequired) showTouchControls = touchEnabled;
                 ToggleRow(337,"Character names","Show name tags over characters.",ref showNames, uiKey:"StoreInterface_20867");
                 ToggleRow(438,"Pause when unfocused","Freeze the shift when you switch windows.",ref pauseOnFocusLoss, uiKey:"StoreInterface_20965");
                 if(campaignActive)

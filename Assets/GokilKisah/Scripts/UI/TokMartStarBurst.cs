@@ -17,6 +17,13 @@ namespace GokilKisah
             float age=Time.unscaledTime-started-delay;
             bool earned=star&&star.color.a>.8f;
             if(!earned){transform.localScale=Vector3.one;transform.localRotation=Quaternion.identity;if(sparks!=null)foreach(var spark in sparks)if(spark)spark.localScale=Vector3.zero;return;}
+            if (StoreGameController.ReducedMotion)
+            {
+                transform.localScale = Vector3.one;
+                transform.localRotation = Quaternion.identity;
+                if (sparks != null) foreach (var spark in sparks) if (spark) spark.localScale = Vector3.zero;
+                return;
+            }
             float t=Mathf.Clamp01(age/.48f);
             float overshoot=t-1;
             float scale=age<0?.01f:1+3.70158f*overshoot*overshoot*overshoot+2.70158f*overshoot*overshoot;

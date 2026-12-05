@@ -78,7 +78,7 @@ namespace GokilKisah
         void ResultButton(int button)
         {
             PlaySound("Click", .55f);
-            if (button == 2)
+            if (button == 2 || button == 0 && levelWon && CurrentLevel == PunchCardUI.LastShift)
             {
                 ReturnToMainMenu();
                 OpenLevelMap();
@@ -90,7 +90,14 @@ namespace GokilKisah
 
         void QueueShiftTransition(Action opening)
         {
-            if (shiftTransition == null) shiftTransition = StartCoroutine(ShowShiftTransition(opening));
+            if (shiftTransition != null) return;
+            if (ReducedMotion)
+            {
+                PlaySound("ClockIn", .58f);
+                opening();
+                return;
+            }
+            shiftTransition = StartCoroutine(ShowShiftTransition(opening));
         }
 
         IEnumerator ShowShiftTransition(Action opening)

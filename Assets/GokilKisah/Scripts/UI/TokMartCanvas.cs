@@ -167,7 +167,7 @@ namespace GokilKisah
             var e=Element(key,title,"Group");
             if (Application.isPlaying && !authoringBake && !CollectingPreview && e &&
                 (root || id.StartsWith("DrawSkill",StringComparison.Ordinal) ||
-                    id is "TrainingMenu" or "TrainingCard" or "DrawArcadeSelection" or "ShiftBrief"))
+                    id is "Onboarding" or "TrainingMenu" or "TrainingCard" or "DrawArcadeSelection" or "ShiftBrief"))
             {
                 var rect = (RectTransform)e.transform;
                 if (!animatedScreens.TryGetValue(rect, out var group))
@@ -176,7 +176,7 @@ namespace GokilKisah
                     animatedScreens.Add(rect, group);
                 }
                 if (!visibleLastFrame.Contains(e)) group.alpha = 0;
-                group.alpha = Mathf.MoveTowards(group.alpha, 1, Time.unscaledDeltaTime * 7.4f);
+                group.alpha = StoreGameController.ReducedMotion ? 1 : Mathf.MoveTowards(group.alpha, 1, Time.unscaledDeltaTime * 7.4f);
             }
             parents.Push(e?e.transform:parents.Peek());
             paths.Push(key);

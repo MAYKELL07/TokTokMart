@@ -41,7 +41,7 @@ namespace GokilKisah
         }
         void PrepareTask(int type)
         {
-            taskCombo=0;taskFeedback="";priceEntry="";receiptTotal=0;
+            taskCombo=0;taskFeedback="";priceEntry="";receiptTotal=0;skillFlash=0;
             if(type!=1)return;
             var customer=CustomerAtRegister();int count=Mathf.Clamp(customer==null?6:customer.basket,1,6);
             WholeRinggitCheckout=UsesWholeRinggit(count);
@@ -60,9 +60,20 @@ namespace GokilKisah
         {
             var customer=CustomerAtRegister();
             if(customer==null||customer.id!=skillTarget){skillType=-1;Toast("Customer left");return false;}
+            if (string.IsNullOrWhiteSpace(priceEntry))
+            {
+                taskFeedback = "Enter the receipt total before charging.";
+                taskFeedbackFailed = false;
+                return false;
+            }
             if(!TryRinggit(priceEntry,out int total)||total!=receiptTotal)
             {if(Time.unscaledTime<taskLastAttempt+.25f)return false;taskLastAttempt=Time.unscaledTime;if(campaignActive)priceMistakes++;taskFeedbackFailed=true;PlaySound("Miss");taskFeedback=InTraining?"Try again. Copy the amount on the receipt.":"Wrong total. Add the receipt prices and retry.";skillFlash=Time.unscaledTime+.4f;return false;}
-            ServeCustomer();skillType=-1;Toast("Paid · "+ReceiptMoney(receiptTotal));SetStep("04 / KEEP YOUR SHOP RUNNING","Keep serving customers, stocking shelves and clearing spills.");return true;
+            bool express = customer == expressShopper && !eventClosed && shiftTime < eventClosesAt;
+            ServeCustomer();
+            skillType = -1;
+            if (!express) Toast("Paid · " + ReceiptMoney(receiptTotal));
+            SetStep("04 / KEEP YOUR SHOP RUNNING","Keep serving customers, stocking shelves and clearing spills.");
+            return true;
         }
         void CashierKeyboard()
         {
@@ -79,7 +90,7 @@ namespace GokilKisah
         void ReturnToMainMenu()
         {
             if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=null;replay=false;
-            scoreGuideOpen=false;levelMapOpen=false;trainingMenu=false;chosenLevel=0;SetSettingsOpen(false);ResetRun(Encounter.Store);selected=false;mainMenu=true;heldKeys.Clear();
+            scoreGuideOpen=false;levelMapOpen=false;trainingMenu=onboardingOpen=false;chosenLevel=0;SetSettingsOpen(false);ResetRun(Encounter.Store);selected=false;mainMenu=true;heldKeys.Clear();
         }
         void DrawMainMenu()
         {

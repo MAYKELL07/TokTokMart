@@ -34,14 +34,17 @@ namespace GokilKisah
         public float CustomerPatience=>Mathf.Max(16,42/(1+(CurrentLevel-1)*.03f));
         public float TaskDifficulty=>campaignActive?Mathf.Min(1.35f,1+(CurrentLevel-1)*.018f):1;
         public static Encounter MilestoneBoss(int level)=>(Encounter)(1+((Mathf.Max(5,level)/5-1)%4));
-        int SavedLevel=>canvasPreviewLevel>0?canvasPreviewLevel:chosenLevel>0?chosenLevel:Mathf.Max(1,PlayerPrefs.GetInt(LevelSave,1));
+        int CampaignResumeLevel => Mathf.Clamp(Mathf.Max(PlayerPrefs.GetInt(LevelSave, 1),
+            PlayerPrefs.GetInt(UnlockSave, 1)), 1, PunchCardUI.LastShift);
+        int SavedLevel => canvasPreviewLevel > 0 ? canvasPreviewLevel : chosenLevel > 0 ? chosenLevel : CampaignResumeLevel;
 
         public void BeginCampaignLevel(int level,bool persist=true)
         {
             ResetRun(Encounter.Store);
             campaignActive=true;campaignPersistence=persist;levelResults=false;levelWon=false;
-            selected=true;mainMenu=false;CurrentLevel=Mathf.Clamp(level,1,10000);
+            selected=true;mainMenu=false;CurrentLevel=Mathf.Clamp(level,1,PunchCardUI.LastShift);
             shiftPlan = ShiftPlan.For(CurrentLevel);
+            ScheduleShiftEvent();
             customerArrival = 1.4f;
             UnlockedBossMask=PlayerPrefs.GetInt(BossSave,0)&15;
             mandatoryBossPending=CurrentLevel%5==0;bossActive=false;
@@ -56,7 +59,6 @@ namespace GokilKisah
             if(Targets.focus==ShiftFocus.Chaos)chaos=18;
             notifiedShiftGoals=0;
             shiftBriefOpen=!testing&&!verificationRunning&&!replay;
-            if(persist){PlayerPrefs.SetInt(UnlockSave,Mathf.Max(HighestUnlocked,CurrentLevel));PlayerPrefs.SetInt(LevelSave,CurrentLevel);PlayerPrefs.Save();}
             SetStep(shiftPlan.title, shiftPlan.hint);
             if(!shiftBriefOpen)Toast(mandatoryBossPending?"Boss shift: "+scenarioTitles[(int)MilestoneBoss(CurrentLevel)]:"Shop open");
             else noticeUntil=0;
@@ -64,8 +66,11 @@ namespace GokilKisah
         void SaveCampaignProgress(int nextLevel)
         {
             if(!campaignPersistence)return;
-            PlayerPrefs.SetInt(UnlockSave,Mathf.Max(HighestUnlocked,nextLevel));
-            PlayerPrefs.SetInt(LevelSave,nextLevel);PlayerPrefs.SetInt(BossSave,PlayerPrefs.GetInt(BossSave,0)|UnlockedBossMask);PlayerPrefs.Save();
+            int resume = Mathf.Max(CampaignResumeLevel, Mathf.Clamp(nextLevel, 1, PunchCardUI.LastShift));
+            PlayerPrefs.SetInt(UnlockSave, resume);
+            PlayerPrefs.SetInt(LevelSave, resume);
+            PlayerPrefs.SetInt(BossSave,PlayerPrefs.GetInt(BossSave,0)|UnlockedBossMask);
+            PlayerPrefs.Save();
         }
         void StartCampaignEncounter(Encounter next)
         {
@@ -214,16 +219,20 @@ namespace GokilKisah
             BeginCampaignLevel(1,false);var sale=SpawnCustomer();sale.basket=2;sale.items.AddRange(new[]{0,1});sale.state=ShopperState.Queuing;sale.position=QueuePoint(0);customerQueue.Add(sale);player=ShopLayout.ToGame(shop.register.approachPoint.position);Interact();
             priceEntry="1";SubmitPrice();check(priceMistakes==1&&served==0,"A wrong price is counted without completing a sale");
             priceEntry=RinggitNumber(receiptTotal);SubmitPrice();check(served==1&&salesCents==UnitPrice(0,2)+UnitPrice(1,2)&&InvoicePenalty==25,"Payment records actual basket revenue and invoice deductions");
-            bool hadLevel=PlayerPrefs.HasKey(LevelSave),hadBoss=PlayerPrefs.HasKey(BossSave);int savedLevel=PlayerPrefs.GetInt(LevelSave),savedBoss=PlayerPrefs.GetInt(BossSave);
+            bool hadLevel=PlayerPrefs.HasKey(LevelSave),hadBoss=PlayerPrefs.HasKey(BossSave),hadUnlock=PlayerPrefs.HasKey(UnlockSave);
+            int savedLevel=PlayerPrefs.GetInt(LevelSave),savedBoss=PlayerPrefs.GetInt(BossSave),savedUnlock=PlayerPrefs.GetInt(UnlockSave);
             try
             {
+                PlayerPrefs.SetInt(LevelSave, 1);PlayerPrefs.SetInt(UnlockSave, 1);
                 BeginCampaignLevel(7,true);UnlockedBossMask=5;SaveCampaignProgress(8);BeginCampaignLevel(SavedLevel,false);
                 check(CurrentLevel==8&&UnlockedBossMask==5,"Saved campaign resumes its level and defeated-boss pool");
             }
             finally
             {
                 if(hadLevel)PlayerPrefs.SetInt(LevelSave,savedLevel);else PlayerPrefs.DeleteKey(LevelSave);
-                if(hadBoss)PlayerPrefs.SetInt(BossSave,savedBoss);else PlayerPrefs.DeleteKey(BossSave);PlayerPrefs.Save();
+                if(hadBoss)PlayerPrefs.SetInt(BossSave,savedBoss);else PlayerPrefs.DeleteKey(BossSave);
+                if(hadUnlock)PlayerPrefs.SetInt(UnlockSave,savedUnlock);else PlayerPrefs.DeleteKey(UnlockSave);
+                PlayerPrefs.Save();
             }
             BeginCampaignLevel(1,false);check(sceneShelves.Length==8,"Reference layout has six green shelves plus two red shelves");
             check(shop.storageArea.bounds.center.y>shop.walkableArea.bounds.max.y&&shop.storageArea.bounds.center.x>shop.walkableArea.bounds.center.x,"Storage and breaker room is at the top right");

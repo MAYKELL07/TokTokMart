@@ -8,6 +8,44 @@ namespace GokilKisah
     public sealed partial class StoreGameController
     {
         public void BeginResponsiveVerification(string directory){StartCoroutine(ResponsiveVerification(directory));}
+        bool FindWallSlideProbe(out Vector2 start)
+        {
+            var bounds = shop.walkableArea.bounds;
+            float left = bounds.min.x * 100 + FootRadius;
+            for (float y = -bounds.min.y * 100 - 45; y > -bounds.max.y * 100 + 140; y -= 20)
+                for (float x = left + 2; x < left + 80; x += 8)
+                {
+                    var point = new Vector2(x, y);
+                    if (SceneWalkable(point) && !SceneWalkable(point + Vector2.left * 34) &&
+                        StaticSegmentClear(point, point + Vector2.up * 120))
+                    {
+                        start = point;
+                        return true;
+                    }
+                }
+            start = playerStart;
+            return false;
+        }
+
+        bool FindStockroomInteractionProbe(out Vector2 outside, out Vector2 inside)
+        {
+            float radius = (shop.stockroom.interactionRadius > 0
+                ? shop.stockroom.interactionRadius : shop.stationInteractionRadius) * 100;
+            for (int i = 0; i < 24; i++)
+            {
+                float angle = i * Mathf.PI / 12;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                inside = supply + direction * (radius - 2);
+                outside = supply + direction * (radius + 2);
+                if (!SceneWalkable(outside) || !StaticSegmentClear(outside, inside) || !StaticSegmentClear(inside, supply))
+                    continue;
+                player = outside;
+                if (!InteractionInReach()) return true;
+            }
+            inside = outside = supply;
+            return false;
+        }
+
         IEnumerator ResponsiveVerification(string directory)
         {
             Directory.CreateDirectory(directory);var checks=new List<string>();int failures=0;
@@ -18,10 +56,12 @@ namespace GokilKisah
             check(shop.originalWorldCamera&&shop.originalWorldCamera!=camera&&!shop.originalWorldCamera.isActiveAndEnabled,"Original camera retained and inactive");
             check(rig&&rig.isActiveAndEnabled&&rig.GetComponent<Camera>()==camera,"Separate test follow camera active");
             check(UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length==1,"Only one active audio listener");
-            Vector2 open=ShopLayout.ToGame(new Vector3(10,-10.2f,0));
+            bool hasRoute = FindPreviewRoute(out Vector2 open);
+            check(hasRoute, "Current shop layout provides a clear movement test aisle");
+            if (hasRoute) open += Vector2.right * 155;
             player=open;playerVelocity=Vector2.zero;ApplyResponsiveMovement(Vector2.right,tuning.moveSpeed,1f/60);
             check(player.x>open.x&&playerVelocity.x>0,"Movement starts on the first input frame");
-            for(int i=0;i<3;i++)ApplyResponsiveMovement(Vector2.right,tuning.moveSpeed,1f/60);
+            for(int i=0;i<2;i++)ApplyResponsiveMovement(Vector2.right,tuning.moveSpeed,1f/60);
             check(Mathf.Abs(playerVelocity.x-tuning.moveSpeed)<.01f,"Walking reaches full speed within 50 ms");
             var released=player;ApplyResponsiveMovement(Vector2.zero,tuning.moveSpeed,1f/60);
             check(player==released&&playerVelocity==Vector2.zero,"Releasing movement stops without drifting");
@@ -39,15 +79,17 @@ namespace GokilKisah
                 check(Walkable(player),"Responsive motion remains walkable at "+fps+" Hz");
             }
             check(Mathf.Abs(distances[0]-distances[2])<5,"Movement distance remains consistent across frame rates");
-            player=ShopLayout.ToGame(new Vector3(.74f,-10.2f,0));playerVelocity=Vector2.zero;
+            bool hasWallRoute = FindWallSlideProbe(out Vector2 wallStart);
+            player=wallStart;playerVelocity=Vector2.zero;
             for(int i=0;i<30;i++)ApplyResponsiveMovement(new Vector2(-1,-1),tuning.moveSpeed,1f/60);
-            check(Walkable(player)&&player.y<1020-40,"Collision slides along walls without penetrating");
+            check(hasWallRoute && Walkable(player) && player.y < wallStart.y - 40, "Collision slides along walls without penetrating");
             ResetRun(Encounter.Store);selected=true;mainMenu=false;
-            player=supply+Vector2.down*76;actionInputFrame=-1;ActionInput();
-            check(!carryingCrate&&bufferedActionUntil>=0,"Slightly early interaction is buffered");
-            player=supply+Vector2.down*74;ProcessBufferedAction();
-            check(carryingCrate&&bufferedActionUntil<0,"Buffered interaction fires as the player enters reach");
-            actionInputFrame=-1;player=supply+Vector2.down*90;ActionInput();SetSettingsOpen(true);
+            bool hasApproach = FindStockroomInteractionProbe(out Vector2 outside, out Vector2 inside);
+            player=outside;actionInputFrame=-1;ActionInput();
+            check(hasApproach&&!carryingCrate&&bufferedActionUntil>=0,"Slightly early interaction is buffered");
+            player=inside;ProcessBufferedAction();
+            check(hasApproach&&carryingCrate&&bufferedActionUntil<0,"Buffered interaction fires as the player enters reach");
+            actionInputFrame=-1;player=outside;ActionInput();SetSettingsOpen(true);
             check(bufferedActionUntil<0,"Opening settings clears pending interaction");SetSettingsOpen(false);
             ResetRun(Encounter.Store);selected=true;mainMenu=false;
             camera.orthographicSize=gameplayZoom;
@@ -78,20 +120,28 @@ namespace GokilKisah
             var far=feet+Vector2.down*3;
             for(int i=0;i<90;i++)fade.Tick(far,body,true,1f/60);
             check(fade.silhouette.color.a>.995f,"Shelf restores full opacity after leaving");
-            var south=shop.transform.Find("Reference shop layout/Storage south wall fade").GetComponent<SoftOccluder>();
-            var near=new Vector2(south.silhouette.bounds.center.x,-.1f);
-            check(south.DesiredOpacity(near,body)<.25f,"South storage wall fades near the room side");
-            check(south.DesiredOpacity(near+Vector2.up*3,body)>.99f,"South storage wall stays opaque when far away");
-            check(south.DesiredOpacity(near+Vector2.down*2,body)>.99f,"South storage wall restores after exiting to the mart");
-            for(int i=0;i<60;i++)south.Tick(near,body,true,1f/60);
-            check(south.silhouette.color.a<.2f,"South wall transparency reaches its target smoothly");
-            south.ResetOpacity();check(south.silhouette.color.a>.99f,"Opacity reset clears faded state");
-            player=ShopLayout.ToGame(near);playerMotion=Vector2.zero;cameraInitialized=false;
-            for(int i=0;i<35;i++)yield return null;
-            yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"storage-wall-near.png"));
-            player=ShopLayout.ToGame(near+Vector2.up*2.3f);cameraInitialized=false;
-            for(int i=0;i<70;i++)yield return null;
-            yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"storage-wall-restored.png"));
+            var south=Array.Find(softOccluders, item => item && item.kind==SoftOccluder.OccluderKind.SouthWall);
+            check(south && south.silhouette,"Scene contains an authored south storage wall occluder");
+            if (south && south.silhouette)
+            {
+                var wall = south.silhouette.bounds;
+                Vector2 near = wall.center;
+                Vector2 farAbove = new Vector2(wall.center.x, wall.max.y + south.wallReach + 1);
+                Vector2 farBelow = new Vector2(wall.center.x, wall.min.y - south.wallReach - 1);
+                Bounds nearbyBody = new Bounds(near, body.size);
+                check(south.DesiredOpacity(near,nearbyBody)<=south.minimumOpacity+.01f,"South storage wall fades around an occluded keeper");
+                check(south.DesiredOpacity(farAbove,new Bounds(farAbove,body.size))>.99f,"South storage wall stays opaque when far away");
+                check(south.DesiredOpacity(farBelow,new Bounds(farBelow,body.size))>.99f,"South storage wall restores after exiting to the mart");
+                for(int i=0;i<60;i++)south.Tick(near,nearbyBody,true,1f/60);
+                check(south.silhouette.color.a<=south.minimumOpacity+.02f,"South wall transparency reaches its target smoothly");
+                south.ResetOpacity();check(south.silhouette.color.a>.99f,"Opacity reset clears faded state");
+                player=ShopLayout.ToGame(near);playerMotion=Vector2.zero;cameraInitialized=false;
+                for(int i=0;i<35;i++)yield return null;
+                yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"storage-wall-near.png"));
+                player=ShopLayout.ToGame(farAbove);cameraInitialized=false;
+                for(int i=0;i<70;i++)yield return null;
+                yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"storage-wall-restored.png"));
+            }
             player=ShopLayout.ToGame(shelf.transform.position+Vector3.up*.45f);cameraInitialized=false;
             for(int i=0;i<35;i++)yield return null;
             yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"shelf-soft-fade.png"));

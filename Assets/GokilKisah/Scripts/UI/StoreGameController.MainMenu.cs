@@ -20,7 +20,7 @@ namespace GokilKisah
             ArcadeText(new Rect(65,289,515,42),"A LITTLE SHOP. A LOT OF CHAOS.",21,arcadeCream,TextAnchor.MiddleCenter);
             ArtImage(new Rect(294,377,45,440),"MenuPole");
             GUI.enabled=!settingsOpen;
-            if(MenuSign(new Rect(100,355,440,124),"StartButton",SavedLevel>1?"BACK TO SHIFT "+SavedLevel:"OPEN THE SHOP","Start")){mainMenu=false;selected=false;}
+            if(MenuSign(new Rect(100,355,440,124),"StartButton",SavedLevel>1?"BACK TO SHIFT "+SavedLevel:"OPEN THE SHOP","Start"))StartFromMenu();
             if(MenuSign(new Rect(100,496,440,108),"SettingsButton","SETTINGS","Settings"))SetSettingsOpen(true);
             if(MenuSign(new Rect(100,623,440,108),"LevelsButton","CHOOSE A LEVEL","Levels"))OpenLevelMap();
             if(UiButton(new Rect(345,771,193,55),"CLOCK OUT",arcadeCream,21,"Quit")){if(!Application.isEditor)Application.Quit();else Toast("Quit is available in the built demo.");}

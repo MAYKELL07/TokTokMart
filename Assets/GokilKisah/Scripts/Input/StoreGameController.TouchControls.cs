@@ -10,7 +10,10 @@ namespace GokilKisah
         [Range(1f,1.45f)] public float mobileHudScale=1.25f;
         [Tooltip("Default touch size. Players can override this in Settings > Controls.")]
         [Range(.7f,1.4f)] public float defaultTouchScale=1.25f;
-        bool MobileInterface => UnityEngine.Device.Application.isMobilePlatform || showTouchControls;
+        bool TouchRequired => UnityEngine.Device.Application.isMobilePlatform && Keyboard.current == null;
+        bool TouchControlsActive => showTouchControls || TouchRequired;
+        bool MobileInterface => UnityEngine.Device.Application.isMobilePlatform || TouchControlsActive;
+        const int MouseControlId = -2;
         Matrix4x4 interfaceCanvasMatrix;
         Matrix4x4 HudMatrix(Matrix4x4 canvas, Vector2 anchor)
         {
@@ -52,13 +55,21 @@ namespace GokilKisah
         }
         void ControlRects(out Rect stick,out Rect action,out Rect sprint)
         {
-            var safe=ControlSafeArea();float size=190*leftControlScale,button=128*rightControlScale;
-            stick=new Rect(safe.xMin+leftControlPadding,safe.yMax-leftControlLift-size,size,size);
-            action=new Rect(safe.xMax-rightControlPadding-button,safe.yMax-rightControlLift-button,button,button);
-            sprint=new Rect(action.x+button*.18f,action.y-button*.97f,button*.72f,button*.72f);
-            stick.x=Mathf.Clamp(stick.x,safe.xMin,Mathf.Max(safe.xMin,safe.xMax-stick.width));
-            stick.y=Mathf.Clamp(stick.y,safe.yMin,Mathf.Max(safe.yMin,safe.yMax-stick.height));
-            action.y=Mathf.Clamp(action.y,safe.yMin,Mathf.Max(safe.yMin,safe.yMax-action.height));
+            LayoutTouchControls(ControlSafeArea(), out stick, out action, out sprint);
+        }
+
+        void LayoutTouchControls(Rect safe, out Rect stick, out Rect action, out Rect sprint)
+        {
+            float size = Mathf.Min(190 * leftControlScale, safe.width, safe.height);
+            float button = Mathf.Min(128 * rightControlScale, safe.width, safe.height / 1.97f);
+            float stickX = Mathf.Clamp(safe.xMin + leftControlPadding, safe.xMin, safe.xMax - size);
+            float stickY = Mathf.Clamp(safe.yMax - leftControlLift - size, safe.yMin, safe.yMax - size);
+            stick = new Rect(stickX, stickY, size, size);
+            float actionX = Mathf.Clamp(safe.xMax - rightControlPadding - button, safe.xMin, safe.xMax - button);
+            float actionY = Mathf.Clamp(safe.yMax - rightControlLift - button, safe.yMin + button * .97f,
+                Mathf.Max(safe.yMin + button * .97f, safe.yMax - button));
+            action = new Rect(actionX, actionY, button, button);
+            sprint = new Rect(actionX + button * .18f, actionY - button * .97f, button * .72f, button * .72f);
         }
         Rect EditableControlRect(string texture,Rect fallback)
         {
@@ -72,9 +83,15 @@ namespace GokilKisah
         }
         void MobilePointer(int id,Vector2 point,bool began,bool held)
         {
+            if (!held)
+            {
+                if (stickFinger == id) { stickFinger = -1; touchMove = stickVisual = Vector2.zero; }
+                if (sprintFinger == id) { sprintFinger = -1; touchSprint = false; }
+                return;
+            }
             ControlRects(out var stick,out var action,out var sprint);
+            if(stick.width <= 0) return;
             if(editableUI&&!useOriginalImgui){stick=EditableControlRect("JoystickBase",stick);action=EditableControlRect("InteractButton01",action);sprint=EditableControlRect("SprintButton01",sprint);}
-            if(!held){if(stickFinger==id){stickFinger=-1;touchMove=stickVisual=Vector2.zero;}if(sprintFinger==id){sprintFinger=-1;touchSprint=false;}return;}
             if(began)
             {
                 if(stick.Contains(point)&&stickFinger<0)stickFinger=id;
@@ -90,17 +107,37 @@ namespace GokilKisah
         }
         void UpdateMobileControls()
         {
-            if(shiftTransition!=null||!showTouchControls||!selected||mainMenu||settingsOpen||autoPaused||gameOver||levelResults||skillType>=0||replay||shiftBriefOpen||scoreGuideOpen)
+            if(shiftTransition!=null||!TouchControlsActive||!selected||mainMenu||settingsOpen||autoPaused||gameOver||levelResults||skillType>=0||replay||shiftBriefOpen||scoreGuideOpen||practiceComplete)
             {ReleaseMobileControls();return;}
-            bool anyTouch=false;
-            if(Touchscreen.current!=null)foreach(var touch in Touchscreen.current.touches)
+
+            bool anyTouch = false, stickHeld = false, sprintHeld = false;
+            if (Touchscreen.current != null)
+                foreach (var touch in Touchscreen.current.touches)
+                {
+                    bool held = touch.press.isPressed && touch.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Canceled;
+                    if (!held && !touch.press.wasReleasedThisFrame) continue;
+                    anyTouch = true;
+                    int id = touch.touchId.ReadValue();
+                    MobilePointer(id, ScreenToCanvas(touch.position.ReadValue()), touch.press.wasPressedThisFrame, held);
+                    stickHeld |= held && stickFinger == id;
+                    sprintHeld |= held && sprintFinger == id;
+                }
+
+            // Desktop touch previews may use a mouse, but keep one owner per control.
+            if (!anyTouch && Mouse.current is { } mouse)
             {
-                if(!touch.press.isPressed&&!touch.press.wasReleasedThisFrame)continue;
-                anyTouch=true;MobilePointer(touch.touchId.ReadValue(),ScreenToCanvas(touch.position.ReadValue()),touch.press.wasPressedThisFrame,touch.press.isPressed);
+                bool held = mouse.leftButton.isPressed;
+                MobilePointer(MouseControlId, ScreenToCanvas(mouse.position.ReadValue()), mouse.leftButton.wasPressedThisFrame, held);
+                stickHeld |= held && stickFinger == MouseControlId;
+                sprintHeld |= held && sprintFinger == MouseControlId;
             }
-            // Mouse support lets the same controls be previewed and checked in the editor.
-            if(!anyTouch&&Mouse.current!=null)
-                MobilePointer(-2,ScreenToCanvas(Mouse.current.position.ReadValue()),Mouse.current.leftButton.wasPressedThisFrame,Mouse.current.leftButton.isPressed);
+            ReleaseMissingTouches(stickHeld, sprintHeld);
+        }
+
+        void ReleaseMissingTouches(bool stickHeld, bool sprintHeld)
+        {
+            if (!stickHeld && stickFinger != -1) MobilePointer(stickFinger, Vector2.zero, false, false);
+            if (!sprintHeld && sprintFinger != -1) MobilePointer(sprintFinger, Vector2.zero, false, false);
         }
         void DrawMobileControls()
         {using(NativeUiScope("DrawMobileControls","DrawMobileControls")){

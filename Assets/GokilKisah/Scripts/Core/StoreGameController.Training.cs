@@ -14,7 +14,56 @@ namespace GokilKisah
         };
 
         PracticeTask practiceTask;
-        bool trainingMenu, practiceComplete;
+        const string OnboardingSave = "TokMart.OnboardingSeen";
+        bool trainingMenu, practiceComplete, onboardingOpen;
+
+        void StartFromMenu()
+        {
+            if (!PlayerPrefs.HasKey(OnboardingSave) && !PlayerPrefs.HasKey(LevelSave) && CampaignResumeLevel == 1)
+            {
+                onboardingOpen = true;
+                return;
+            }
+            ShowKeeperSelection();
+        }
+
+        void MarkOnboardingSeen()
+        {
+            if (PlayerPrefs.HasKey(OnboardingSave)) return;
+            PlayerPrefs.SetInt(OnboardingSave, 1);
+            PlayerPrefs.Save();
+        }
+
+        void ShowKeeperSelection()
+        {
+            if (InTraining) ResetRun(Encounter.Store);
+            onboardingOpen = trainingMenu = false;
+            mainMenu = false;
+            selected = false;
+        }
+
+        void DrawOnboarding()
+        {
+            using (RuntimeUiScope("Onboarding", "First shift options"))
+            {
+                Shade();
+                Sticker(new Rect(353, 218, 894, 464), arcadeCream);
+                ArcadeText(new Rect(390, 258, 820, 64), "YOUR FIRST SHIFT", 46, arcadeNavy, TextAnchor.MiddleCenter);
+                Text(new Rect(430, 352, 740, 90), "Practice checkout, restocking, and cleaning in three short lessons, or open the shop now.",
+                    25, arcadeTeal, FontStyle.Bold, TextAnchor.MiddleCenter);
+                if (UiButton(new Rect(416, 514, 374, 69), "START PRACTICE", arcadeGold, 26))
+                {
+                    MarkOnboardingSeen();
+                    QueueShiftTransition(() => BeginTraining(PracticeTask.Checkout));
+                }
+                if (UiButton(new Rect(810, 514, 374, 69), "GO TO CAMPAIGN", arcadeCream, 26))
+                {
+                    MarkOnboardingSeen();
+                    ShowKeeperSelection();
+                }
+                if (UiButton(new Rect(660, 609, 280, 44), "BACK TO MENU", arcadeCream, 18)) onboardingOpen = false;
+            }
+        }
         int trainingShelf;
         Vector2 practiceSpill;
 
@@ -23,7 +72,7 @@ namespace GokilKisah
             ResetRun(Encounter.Store);
             mainMenu = false;
             selected = true;
-            trainingMenu = practiceComplete = false;
+            onboardingOpen = trainingMenu = practiceComplete = false;
             practiceTask = task;
             shiftBriefOpen = true;
             player = playerStart;
@@ -102,7 +151,7 @@ namespace GokilKisah
         void DrawTrainingTarget()
         {
             Vector2 point = PracticeTarget;
-            float lift = 8 * Mathf.Sin(Time.unscaledTime * 5);
+            float lift = ReducedMotion ? 0 : 8 * Mathf.Sin(Time.unscaledTime * 5);
             var badge = new Rect(point.x - 48, point.y - 98 + lift, 96, 39);
             Panel(badge, arcadeNavy, true);
             ArcadeText(badge, PracticeDestination, 21, arcadeGold, TextAnchor.MiddleCenter);
@@ -187,7 +236,10 @@ namespace GokilKisah
                 {
                     if (!practiceComplete) StartBriefedShift();
                     else if (practiceTask == PracticeTask.Cleaning)
-                        QueueShiftTransition(() => BeginCampaignLevel(SavedLevel));
+                    {
+                        MarkOnboardingSeen();
+                        ShowKeeperSelection();
+                    }
                     else
                     {
                         PracticeTask next = practiceTask + 1;

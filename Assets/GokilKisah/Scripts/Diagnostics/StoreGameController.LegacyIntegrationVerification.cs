@@ -69,9 +69,9 @@ namespace GokilKisah
             check(cam.transform.position.x>=bounds.min.x+cam.orthographicSize*cam.aspect-.001f&&cam.transform.position.y<=bounds.max.y-cam.orthographicSize+.001f,"Camera clamps viewport to store bounds");
             ResetRun(Encounter.Store);player=supply;Interact();check(carryingCrate,"Stockroom gives crate");player=ShelfPoint(0);Interact();check(skillType==0,"Empty shelf starts stocking task");
             check(!AttemptSkill()&&carryingCrate&&stockActions==0,"Restocking requires a valid drop");
-            check(RestockPanel.PackCount==3,"One shelf restock takes three pack placements");
+            check(RestockPackLimit==Mathf.Min(RestockPanel.PackCount, ShelfCapacity(0)-shelfStock[0]),"Restock shows only as many packs as the shelf can accept");
             check(TryPlaceRestockPack(0,2)&&!TryPlaceRestockPack(0,0)&&!TryPlaceRestockPack(1,2)&&taskCombo==1,"Packs and shelf slots are each counted only once");
-            for(int i=1;i<RestockPanel.PackCount;i++)PlaceRestockPack();
+            for(int i=1;i<RestockPackLimit;i++)PlaceRestockPack();
             check(stockActions==1&&!carryingCrate&&shelfStock[0]==ShelfCapacity(0)&&skillType<0,"Completing every drop fills the shelf once");
             ResetRun(Encounter.Store);player=spills[0];Interact();
             float firstCenter=SkillZoneCenter();skillClock=firstCenter/.75f;AttemptSkill();check(taskCombo==1&&SkillZoneCenter()!=firstCenter,"Mop target alternates after a successful stroke");

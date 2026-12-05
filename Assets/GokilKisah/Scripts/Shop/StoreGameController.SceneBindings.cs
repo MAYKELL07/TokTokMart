@@ -186,7 +186,15 @@ namespace GokilKisah
         bool WorldOverlayVisible(Rect rect)
         {
             var viewport=OverlayViewport();var min=GUI.matrix.MultiplyPoint3x4(new Vector3(rect.xMin,rect.yMin));var max=GUI.matrix.MultiplyPoint3x4(new Vector3(rect.xMax,rect.yMax));
-            return min.x>=viewport.xMin&&min.y>=viewport.yMin&&max.x<=viewport.xMax&&max.y<=viewport.yMax;
+            if (min.x < viewport.xMin || min.y < viewport.yMin || max.x > viewport.xMax || max.y > viewport.yMax)
+                return false;
+            if (!campaignActive || !selected || replay || cleanCaptureMode) return true;
+            var inverse = interfaceCanvasMatrix.inverse;
+            var topLeft = inverse.MultiplyPoint3x4(min);
+            var bottomRight = inverse.MultiplyPoint3x4(max);
+            var logical = Rect.MinMaxRect(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y);
+            return !logical.Overlaps(PartnerOrdersArea) &&
+                (!eventStarted || eventClosed || !logical.Overlaps(ShiftEventArea));
         }
         Rect ClipWorldOverlay(Rect rect)
         {

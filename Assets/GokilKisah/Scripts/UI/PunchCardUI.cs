@@ -40,6 +40,7 @@ namespace GokilKisah
         Texture regularCardArt;
         float resultsOpened;
         CanvasGroup mapGroup, resultsGroup;
+        Text scoreBreakdown;
         float mapOpened;
 
         internal void Connect(Action<int> select, Action<int> turnPage, Action start, Action closeMap, Action<int> result)
@@ -59,6 +60,20 @@ namespace GokilKisah
 
             mapGroup = map.gameObject.AddComponent<CanvasGroup>();
             resultsGroup = results.gameObject.AddComponent<CanvasGroup>();
+            var breakdown = new GameObject("Point breakdown", typeof(RectTransform), typeof(Text));
+            breakdown.transform.SetParent(resultFailure.transform.parent, false);
+            var breakdownRect = (RectTransform)breakdown.transform;
+            breakdownRect.anchorMin = breakdownRect.anchorMax = new Vector2(0, 1);
+            breakdownRect.pivot = new Vector2(0, 1);
+            breakdownRect.anchoredPosition = new Vector2(105, -725);
+            breakdownRect.sizeDelta = new Vector2(930, 38);
+            scoreBreakdown = breakdown.GetComponent<Text>();
+            scoreBreakdown.font = resultFailure.font;
+            scoreBreakdown.fontSize = 24;
+            scoreBreakdown.fontStyle = FontStyle.Bold;
+            scoreBreakdown.alignment = TextAnchor.MiddleCenter;
+            scoreBreakdown.color = Navy;
+            scoreBreakdown.raycastTarget = false;
             regularCardArt = cardArt.texture;
             loadingWidth = loadingFill.rect.width;
             for (int i = 0; i < resultStars.Length; i++)
@@ -81,16 +96,16 @@ namespace GokilKisah
             bool mapVisible = showMap && progress < 0;
             if (mapVisible && !map.gameObject.activeSelf) mapOpened = Time.unscaledTime;
             map.gameObject.SetActive(mapVisible);
-            if (mapVisible && mapGroup) mapGroup.alpha = EaseIn(mapOpened, .17f);
+            if (mapVisible && mapGroup) mapGroup.alpha = StoreGameController.ReducedMotion ? 1 : EaseIn(mapOpened, .17f);
             bool visible = showResults && progress < 0;
             if (visible && !results.gameObject.activeSelf) resultsOpened = Time.unscaledTime;
             results.gameObject.SetActive(visible);
             if (visible)
             {
-                if (resultsGroup) resultsGroup.alpha = EaseIn(resultsOpened, .22f);
+                if (resultsGroup) resultsGroup.alpha = StoreGameController.ReducedMotion ? 1 : EaseIn(resultsOpened, .22f);
                 for (int i = 0; i < resultStars.Length; i++)
                 {
-                    float t = Mathf.Clamp01((Time.unscaledTime - resultsOpened - .12f * i) * 5);
+                    float t = StoreGameController.ReducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - resultsOpened - .12f * i) * 5);
                     resultStars[i].rectTransform.localScale = starScales[i] * Mathf.SmoothStep(.1f, 1f, t);
                 }
             }
@@ -155,11 +170,19 @@ namespace GokilKisah
             taskTotals[1].text = TaskTotal(cleaned, targets.clean);
             taskTotals[2].text = TaskTotal(hazards, hazards + hazardsRemaining);
             taskTotals[3].text = TaskTotal(served, targets.serve);
-            resultFailure.text = won ? "" : failure;
+            resultFailure.fontSize = won ? 26 : resultHeading.fontSize / 2;
+            resultFailure.fontStyle = won ? FontStyle.Bold : FontStyle.Normal;
+            resultFailure.text = won ? score.total + " / " + score.maximum + " POINTS" : failure;
+            if (scoreBreakdown)
+            {
+                scoreBreakdown.gameObject.SetActive(won);
+                scoreBreakdown.text = "TASKS " + score.objectives + "   ·   ACCURACY " + score.accuracy + "/200" +
+                    "   ·   SPEED " + score.speed + "/200   ·   CONTROL " + score.control + "/100";
+            }
             resultTimeLabel.text = won ? "Complete shift in:" : "Time in shop:";
             int seconds = Mathf.Max(0, Mathf.FloorToInt(elapsed));
             resultTime.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
-            primaryLabel.text = won && level < LastShift ? "NEXT SHIFT " + (level + 1) : "RETRY SHIFT " + level;
+            primaryLabel.text = !won ? "RETRY SHIFT " + level : level < LastShift ? "NEXT SHIFT " + (level + 1) : "SHIFT SELECT";
         }
 
         static string TaskTotal(int done, int goal) =>

@@ -23,6 +23,13 @@ namespace GokilKisah
         void Update()
         {
             if(!target)return;
+            if (StoreGameController.ReducedMotion)
+            {
+                scale = 1;
+                velocity = pop = 0;
+                target.localScale = Vector3.one;
+                return;
+            }
             bool active=button&&button.IsInteractable();
             float wanted=!active?1:pressed?.93f:hovered?1.045f:1;
             pop=Mathf.MoveTowards(pop,0,Time.unscaledDeltaTime*.75f);

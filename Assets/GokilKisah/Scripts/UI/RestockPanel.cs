@@ -17,6 +17,8 @@ namespace GokilKisah
         [SerializeField] Image crateRow;
         [SerializeField] Text counter, instruction;
         CanvasGroup visibility;
+        int activePacks;
+        readonly Text[] quantities = new Text[PackCount];
         Sprite openSlotArt, filledSlotArt;
         [SerializeField] Color filledSlot = new Color32(34, 106, 98, 255);
 
@@ -80,22 +82,49 @@ namespace GokilKisah
                 slots[i].raycastTarget = true;
                 packs[i] = trays[i].gameObject.AddComponent<RestockDragItem>();
                 packs[i].Bind(this, i, trays[i], packArtwork[i]);
+                var count = new GameObject("Pack quantity", typeof(RectTransform), typeof(Text));
+                count.transform.SetParent(trays[i].transform, false);
+                var rect = (RectTransform)count.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(1, .5f);
+                rect.pivot = new Vector2(1, .5f);
+                rect.anchoredPosition = new Vector2(-10, 0);
+                rect.sizeDelta = new Vector2(50, 40);
+                var label = quantities[i] = count.GetComponent<Text>();
+                label.font = counter.font;
+                label.fontSize = 22;
+                label.alignment = TextAnchor.MiddleRight;
+                label.color = Color.white;
+                label.raycastTarget = false;
             }
         }
 
-        public void Open(int shelf, int firstSlot, bool allowDrag)
+        public void Open(int shelf, int firstSlot, int vacancies, bool allowDrag, bool keyboard)
         {
             gameObject.SetActive(true);
             dragging = selectedPack = null;
-            visibility.alpha = 0;
+            visibility.alpha = StoreGameController.ReducedMotion ? 1 : 0;
+            activePacks = Mathf.Clamp(vacancies, 1, PackCount);
+            readyInstruction = keyboard ? "Drag a pack, or press 1, 2 or 3 to place it." :
+                "Drag a pack to an empty slot, or tap the pack and then the slot.";
+            int productSlot = firstSlot;
             for (int i = 0; i < PackCount; i++)
             {
                 if (openSlotArt) slots[i].sprite = openSlotArt;
                 slots[i].color = emptySlots[i];
-                slotHints[i].gameObject.SetActive(!openSlotArt);
+                bool available = i < activePacks;
+                slots[i].gameObject.SetActive(available);
+                slotHints[i].gameObject.SetActive(available && !openSlotArt);
                 placed[i].gameObject.SetActive(false);
-                var product = ReleaseShopArt.Product(ReleaseShopArt.ShelfProduct(shelf, firstSlot + i));
+                if (!available)
+                {
+                    packs[i].gameObject.SetActive(false);
+                    continue;
+                }
+                var product = ReleaseShopArt.Product(ReleaseShopArt.ShelfProduct(shelf, productSlot));
+                int units = vacancies / activePacks + (i < vacancies % activePacks ? 1 : 0);
+                quantities[i].text = units > 1 ? "x" + units : "";
                 packs[i].ResetPack(product, allowDrag);
+                productSlot += units;
             }
             SetProgress(0);
             instruction.text = readyInstruction;
@@ -113,13 +142,13 @@ namespace GokilKisah
             instruction.text = readyInstruction;
         }
 
-        public void SetProgress(int done) => counter.text = done + " / " + PackCount;
+        public void SetProgress(int done) => counter.text = done + " / " + activePacks;
 
         public void Resume() => gameObject.SetActive(true);
 
         void Update()
         {
-            visibility.alpha = Mathf.MoveTowards(visibility.alpha, 1, Time.unscaledDeltaTime * 7);
+            visibility.alpha = StoreGameController.ReducedMotion ? 1 : Mathf.MoveTowards(visibility.alpha, 1, Time.unscaledDeltaTime * 7);
         }
 
         void PlaceSelected(int slot)
@@ -242,12 +271,14 @@ namespace GokilKisah
         RestockPanel restockPanel;
         bool restockViewNeedsReset;
         readonly int[] restockPackBySlot = new int[RestockPanel.PackCount];
-        int restockFirstSlot, usedRestockPacks;
+        int restockFirstSlot, restockVacancies, usedRestockPacks;
+        int RestockPackLimit => Mathf.Min(restockVacancies, RestockPanel.PackCount);
 
         void PrepareRestock()
         {
             if (restockPanel) restockPanel.Close();
             restockFirstSlot = shelfStock[skillTarget];
+            restockVacancies = ShelfCapacity(skillTarget) - restockFirstSlot;
             usedRestockPacks = 0;
             Array.Fill(restockPackBySlot, -1);
             restockViewNeedsReset = true;
@@ -269,7 +300,7 @@ namespace GokilKisah
             }
             if (restockViewNeedsReset)
             {
-                restockPanel.Open(skillTarget, restockFirstSlot, !replay);
+                restockPanel.Open(skillTarget, restockFirstSlot, restockVacancies, !replay, !MobileInterface);
                 for (int slot = 0; slot < RestockPanel.PackCount; slot++)
                     if (restockPackBySlot[slot] >= 0) restockPanel.ShowPlacement(restockPackBySlot[slot], slot);
                 restockPanel.SetProgress(taskCombo);
@@ -278,19 +309,33 @@ namespace GokilKisah
             else if (!restockPanel.gameObject.activeSelf) restockPanel.Resume();
         }
 
+        void HandleRestockKeyboard(UnityEngine.InputSystem.Keyboard keyboard)
+        {
+            if (keyboard == null || skillType != 0) return;
+            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) PlacePackInFirstSlot(0);
+            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) PlacePackInFirstSlot(1);
+            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) PlacePackInFirstSlot(2);
+        }
+
+        bool PlacePackInFirstSlot(int pack)
+        {
+            int slot = 0;
+            while (slot < RestockPackLimit && restockPackBySlot[slot] >= 0) slot++;
+            return TryPlaceRestockPack(pack, slot);
+        }
+
         // Scripted replays use the same validation as drag-and-drop.
         bool PlaceRestockPack()
         {
-            int pack = 0, slot = 0;
-            while (pack < RestockPanel.PackCount && (usedRestockPacks & (1 << pack)) != 0) pack++;
-            while (slot < RestockPanel.PackCount && restockPackBySlot[slot] >= 0) slot++;
-            return TryPlaceRestockPack(pack, slot);
+            int pack = 0;
+            while (pack < RestockPackLimit && (usedRestockPacks & (1 << pack)) != 0) pack++;
+            return PlacePackInFirstSlot(pack);
         }
 
         bool TryPlaceRestockPack(int pack, int slot)
         {
-            if (skillType != 0 || !carryingCrate || pack < 0 || pack >= RestockPanel.PackCount ||
-                slot < 0 || slot >= RestockPanel.PackCount || restockPackBySlot[slot] >= 0 ||
+            if (skillType != 0 || !carryingCrate || pack < 0 || pack >= RestockPackLimit ||
+                slot < 0 || slot >= RestockPackLimit || restockPackBySlot[slot] >= 0 ||
                 (usedRestockPacks & (1 << pack)) != 0) return false;
 
             usedRestockPacks |= 1 << pack;
@@ -303,13 +348,19 @@ namespace GokilKisah
                 restockPanel.ShowPlacement(pack, slot);
                 restockPanel.SetProgress(taskCombo);
             }
-            if (taskCombo < RestockPanel.PackCount) return true;
+            if (taskCombo < RestockPackLimit) return true;
 
-            shelfStock[skillTarget] = ShelfCapacity(skillTarget);
+            shelfStock[skillTarget] = Mathf.Min(ShelfCapacity(skillTarget), shelfStock[skillTarget] + restockVacancies);
             carryingCrate = false;
+            string restockMessage = carryingDelivery ? "Delivery stocked  +" + Ringgit(DeliveryBonusCents) : "Shelf restocked";
+            if (carryingDelivery)
+            {
+                carryingDelivery = false;
+                salesCents += DeliveryBonusCents;
+            }
             stockActions++;
             SetStep("03 / CHECKOUT", "Add up the customer's receipt at the till.");
-            FinishStoreTask("Shelf restocked");
+            FinishStoreTask(restockMessage);
             if (restockPanel) restockPanel.Close();
             return true;
         }

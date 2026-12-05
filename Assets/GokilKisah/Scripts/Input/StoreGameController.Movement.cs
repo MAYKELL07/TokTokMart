@@ -23,7 +23,7 @@ namespace GokilKisah
         bool InteractionInReach()
         {
             if(EncounterInteractionInReach())return true;
-            return NearestDroppedItem()>=0||NearestSpill()>=0||StationInReach(shop.stockroom)||NearestShelf()>=0||StationInReach(shop.register);
+            return DeliveryInReach()||NearestDroppedItem()>=0||NearestSpill()>=0||StationInReach(shop.stockroom)||NearestShelf()>=0||StationInReach(shop.register);
         }
         void ProcessBufferedAction()
         {
