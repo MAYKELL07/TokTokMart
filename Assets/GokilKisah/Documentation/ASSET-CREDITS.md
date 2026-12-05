@@ -32,3 +32,10 @@ Original audio and font license files remain in ThirdPartyLicenses.
 ## November 17 supplied artwork
 
 Cat, TokTok girl, Zomboy and Zomgirl (pocong) customers, their idle and walk sheets, menu Start/Settings/Level signs and signpost (Assets 12-15), and the refreshed menu background were supplied by the project artist. Their ownership is unchanged. Selected originals are preserved in `ArtSources/November17`; exact source SHA-256 matches are in `Verification/Release05/art-import.json`.
+
+## December gameplay update
+
+- Furniture Shop (looped), SkyleTheFrench, CC0. https://opengameart.org/content/furniture-shop
+- Other Center, Chris Murphy (zesona), CC0. https://opengameart.org/content/other-center
+- Kenney Casino Audio, CC0. The original `chip-lay-2.ogg` and `card-place-2.ogg` play as till and punch-card feedback. https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+- The supplied December task controls, puddle variations, mop, and breaker appear in the playable shop. Those assets retain their original ownership.

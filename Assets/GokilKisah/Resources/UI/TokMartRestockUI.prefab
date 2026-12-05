@@ -137,6 +137,7 @@ MonoBehaviour:
   - {fileID: 191}
   - {fileID: 211}
   cancelButton: {fileID: 216}
+  crateRow: {fileID: 151}
   counter: {fileID: 135}
   instruction: {fileID: 139}
   filledSlot: {r: 0.1333, g: 0.4157, b: 0.3843, a: 1}

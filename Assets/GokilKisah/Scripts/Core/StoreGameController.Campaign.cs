@@ -18,14 +18,18 @@ namespace GokilKisah
         float encounterRollClock;
         string levelFailure="";
         Texture2D invoiceStar;
-        ShiftTargets Targets=>new ShiftTargets(CurrentLevel);
+        ShiftTargets Targets => new ShiftTargets(CurrentLevel);
+        ShiftPlan shiftPlan;
+        public bool InTraining => practiceTask != PracticeTask.None;
         public int ServeGoal=>Targets.serve;
         public int StockGoal=>Targets.stock;
         public int CleanGoal=>Targets.clean;
         public float ShiftBudget=>Targets.duration;
         public float ArrivalInterval=>Mathf.Max(2.2f,4.5f/(1+Mathf.Min(25,CurrentLevel-1)*.035f))*Targets.ArrivalScale;
         public float ShiftRush=>Mathf.SmoothStep(0,1,Mathf.Clamp01(shiftTime/(campaignActive?ShiftBudget:240f)));
-        public float CurrentArrivalInterval=>Mathf.Max(1.4f,(campaignActive?ArrivalInterval:4.5f)*Mathf.Lerp(2.6f,.65f,ShiftRush));
+        public float CurrentArrivalInterval => Mathf.Max(1.2f, (campaignActive ? ArrivalInterval : 4.5f) *
+            Mathf.Lerp(1.95f, .63f, ShiftRush) *
+            (campaignActive ? shiftPlan.ArrivalMultiplier(nextCustomer, ShiftRush) : 1f));
         public int CustomerLimit=>Mathf.RoundToInt(Mathf.Lerp(campaignActive?Mathf.Min(5,2+(CurrentLevel-1)/5):2,campaignActive?Mathf.Min(10,6+(CurrentLevel-1)/3):6,ShiftRush));
         public float CustomerPatience=>Mathf.Max(16,42/(1+(CurrentLevel-1)*.03f));
         public float TaskDifficulty=>campaignActive?Mathf.Min(1.35f,1+(CurrentLevel-1)*.018f):1;
@@ -37,7 +41,8 @@ namespace GokilKisah
             ResetRun(Encounter.Store);
             campaignActive=true;campaignPersistence=persist;levelResults=false;levelWon=false;
             selected=true;mainMenu=false;CurrentLevel=Mathf.Clamp(level,1,10000);
-            customerArrival=Mathf.Max(1.5f,4f/(1+(CurrentLevel-1)*.065f));
+            shiftPlan = ShiftPlan.For(CurrentLevel);
+            customerArrival = 1.4f;
             UnlockedBossMask=PlayerPrefs.GetInt(BossSave,0)&15;
             mandatoryBossPending=CurrentLevel%5==0;bossActive=false;
             salesCents=0;missedCustomers=0;priceMistakes=0;timingMistakes=0;randomFights=0;levelFailure="";milestoneCleared=false;ResetShiftFeedback();
@@ -46,12 +51,13 @@ namespace GokilKisah
             tuning.rayWait=Mathf.Min(15,5+CurrentLevel*.3f);
             tuning.nailHits=3+Mathf.Min(5,CurrentLevel/10);
             EnsureShiftCleanupWork();
-            if(Targets.focus==ShiftFocus.Restock)for(int i=0;i<shelfStock.Length;i++)shelfStock[i]=Mathf.Min(shelfStock[i],1);
+            if (Targets.focus == ShiftFocus.Restock)
+                for (int i = 0; i < shelfStock.Length; i++) shelfStock[i] = Mathf.Min(shelfStock[i], 1);
             if(Targets.focus==ShiftFocus.Chaos)chaos=18;
             notifiedShiftGoals=0;
             shiftBriefOpen=!testing&&!verificationRunning&&!replay;
             if(persist){PlayerPrefs.SetInt(UnlockSave,Mathf.Max(HighestUnlocked,CurrentLevel));PlayerPrefs.SetInt(LevelSave,CurrentLevel);PlayerPrefs.Save();}
-            SetStep("LEVEL "+CurrentLevel,"Serve customers, restock shelves, and clear spills before closing.");
+            SetStep(shiftPlan.title, shiftPlan.hint);
             if(!shiftBriefOpen)Toast(mandatoryBossPending?"Boss shift: "+scenarioTitles[(int)MilestoneBoss(CurrentLevel)]:"Shop open");
             else noticeUntil=0;
         }
@@ -96,10 +102,10 @@ namespace GokilKisah
                 Toast(scenarioTitles[(int)encounter]+" defeated");
                 encounter=Encounter.Store;encounterRollClock=UnityEngine.Random.Range(24f,42f);
             }
-            if(shiftTime>=ShiftBudget){FinishCampaignLevel(false,"The shop closed before all targets were met.");return;}
             if(chaos>=100){FinishCampaignLevel(false,"The shop became too chaotic. Keep spills and queues under control.");return;}
             if(served>=ServeGoal&&stockActions>=StockGoal&&hazardsCleared>=CleanGoal&&!bossActive&&!mandatoryBossPending&&skillType<0)
             {FinishCampaignLevel(true,"");return;}
+            if(shiftTime>=ShiftBudget){FinishCampaignLevel(false,"The shop closed before all targets were met.");return;}
             if(bossActive)return;
             encounterRollClock-=dt;
             if(encounterRollClock>0||skillType>=0)return;

@@ -26,6 +26,7 @@ namespace GokilKisah
         sealed class EmptyUiScope:IDisposable{public void Dispose(){}}
         static readonly IDisposable emptyUiScope=new EmptyUiScope();
         IDisposable NativeUiScope(string id,string title)=>NativeUiReady?editableUI.Scope(id,title):emptyUiScope;
+        IDisposable RuntimeUiScope(string id,string title)=>NativeUiReady?editableUI.RuntimeScope(id,title):emptyUiScope;
         void EditableLabel(Rect r,string value,GUIStyle style)
         {
             if(NativeUiReady)editableUI.Label(r,value,style,NativeMatrix);

@@ -32,8 +32,12 @@ namespace GokilKisah
             pauseOnFocusLoss=false;testing=verificationRunning=true;settingsOpen=false;autoPaused=false;
             try
             {
-                for(int level=2;level<=100;level++)
-                {var before=new ShiftTargets(level-1);var after=new ShiftTargets(level);check(after.taskCount==before.taskCount+1&&after.duration>before.duration,"Shift "+level+" adds work and lasts longer");}
+                for(int level=1;level<=100;level++)
+                {
+                    var levelTargets=new ShiftTargets(level);
+                    check(levelTargets.taskCount>=5&&levelTargets.taskCount<=18&&levelTargets.duration>levelTargets.workloadSeconds,
+                        "Shift "+level+" fits its workload into a bounded shift");
+                }
                 BeginCampaignLevel(1,false);check(CustomerPatience==42,"Opening patience is 42 seconds instead of 95");
                 BeginCampaignLevel(20,false);check(CustomerPatience<28&&CustomerPatience>=16,"Later customers lose patience faster");
                 var queued=SpawnCustomer();queued.state=ShopperState.Queuing;queued.basket=1;queued.position=QueuePoint(0);queued.timer=CustomerPatience-.05f;customerQueue.Add(queued);

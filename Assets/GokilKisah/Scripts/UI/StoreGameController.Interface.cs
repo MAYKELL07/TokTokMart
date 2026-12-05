@@ -14,7 +14,9 @@ namespace GokilKisah
         bool settingsOpen, autoPaused, focused=true, showPitchControls, showTouchControls, showNames, pauseOnFocusLoss=true;
         int settingsTab, frameCap=60, resolutionIndex=1;
         float masterVolume=.8f, musicVolume=.35f, effectsVolume=.7f, skillFlash, textScale=1;
-        AudioSource musicSource, effectsSource;
+        AudioSource musicSource, musicIncoming, effectsSource;
+        AudioClip shopMusic, storefrontMusic, afterHoursMusic;
+        float musicFade = 1;
         readonly Dictionary<string,AudioClip> sounds=new Dictionary<string,AudioClip>();
         readonly List<AudioEvent> captureSounds=new List<AudioEvent>();
         bool recordingSounds;
@@ -39,14 +41,33 @@ namespace GokilKisah
             showNames=PlayerPrefs.GetInt("TokMart.Names",0)==1;
             textScale=PlayerPrefs.GetFloat("TokMart.Text",1);frameCap=PlayerPrefs.GetInt("TokMart.FPS",60);
             pauseOnFocusLoss=PlayerPrefs.GetInt("TokMart.Focus",1)==1;
-            foreach(var source in GetComponents<AudioSource>()){if(source.loop&&!musicSource)musicSource=source;else if(!source.loop&&!effectsSource)effectsSource=source;}
-            if(!musicSource)musicSource=gameObject.AddComponent<AudioSource>();
-            musicSource.loop=true;musicSource.playOnAwake=false;musicSource.spatialBlend=0;
-            musicSource.clip=Resources.Load<AudioClip>("Audio/ShopShift");
+            foreach(var source in GetComponents<AudioSource>())
+            {
+                if (source.loop)
+                {
+                    if (!musicSource && source != musicIncoming) musicSource = source;
+                    else if (!musicIncoming && source != musicSource) musicIncoming = source;
+                }
+                else if (!effectsSource) effectsSource = source;
+            }
+            if (!musicSource) musicSource = gameObject.AddComponent<AudioSource>();
+            if (!musicIncoming) musicIncoming = gameObject.AddComponent<AudioSource>();
+            foreach (var source in new[] { musicSource, musicIncoming })
+            {
+                source.loop = true;
+                source.playOnAwake = false;
+                source.spatialBlend = 0;
+            }
+            shopMusic = Resources.Load<AudioClip>("Audio/ShopShift");
+            storefrontMusic = Resources.Load<AudioClip>("Audio/Storefront");
+            afterHoursMusic = Resources.Load<AudioClip>("Audio/AfterHours");
+            musicIncoming.Stop();
+            musicFade = 1;
+            musicSource.clip = storefrontMusic ? storefrontMusic : shopMusic;
             if(!effectsSource)effectsSource=gameObject.AddComponent<AudioSource>();
             effectsSource.playOnAwake=false;effectsSource.spatialBlend=0;
             sounds.Clear();
-            foreach(string key in new[]{"Click","Confirm","Pickup","Stock","Scan","Mop","Miss","Call","Switch","Shot","Kick","Impact","Success","Footstep","Splash","Clatter","ClockIn"})
+            foreach(string key in new[]{"Click","Confirm","Pickup","Stock","Scan","Mop","Miss","Call","Switch","Shot","Kick","Impact","Success","Footstep","Splash","Clatter","ClockIn","TillPaid","CardPunch"})
             {var clip=Resources.Load<AudioClip>("Audio/"+key);if(clip)sounds.Add(key,clip);else Debug.LogError("Missing sound: "+key);}
             QualitySettings.vSyncCount=0;Application.targetFrameRate=frameCap;
             ApplyAudio();
@@ -63,8 +84,45 @@ namespace GokilKisah
         void ApplyAudio()
         {
             if(editableUI&&editableUI.starAudio)editableUI.starAudio.volume=masterVolume*effectsVolume;
-            if(musicSource)musicSource.volume=masterVolume*musicVolume*musicBed;
-            if(effectsSource)effectsSource.volume=masterVolume*effectsVolume;
+            float musicGain = masterVolume * musicVolume * musicBed;
+            float blend = Mathf.SmoothStep(0, 1, musicFade);
+            SetSourceVolume(musicSource, musicGain * (musicFade < 1 ? 1 - blend : 1));
+            SetSourceVolume(musicIncoming, musicFade < 1 ? musicGain * blend : 0);
+            SetSourceVolume(effectsSource, masterVolume * effectsVolume);
+        }
+        static void SetSourceVolume(AudioSource source, float gain)
+        {
+            if (source && !Mathf.Approximately(source.volume, gain)) source.volume = gain;
+        }
+        void UpdateMusic()
+        {
+            if (!musicSource || !musicIncoming) return;
+            AudioClip target = mainMenu || !selected ? storefrontMusic :
+                bossActive || (campaignActive && shiftPlan.arrivals == ArrivalPattern.LateRush && ShiftRush > .62f)
+                    ? afterHoursMusic : shopMusic;
+            if (!target) target = shopMusic;
+
+            if (musicFade < 1)
+            {
+                if (target == musicSource.clip)
+                {
+                    (musicSource, musicIncoming) = (musicIncoming, musicSource);
+                    musicFade = 1 - musicFade;
+                }
+                musicFade = Mathf.MoveTowards(musicFade, 1, Time.unscaledDeltaTime / .8f);
+                if (musicFade >= 1)
+                {
+                    musicSource.Stop();
+                    (musicSource, musicIncoming) = (musicIncoming, musicSource);
+                }
+            }
+            else if (target && target != musicSource.clip)
+            {
+                musicFade = 0;
+                musicIncoming.volume = 0;
+                musicIncoming.clip = target;
+                musicIncoming.Play();
+            }
         }
         void SaveSettings()
         {
@@ -84,8 +142,11 @@ namespace GokilKisah
             {
                 EscapeInput();
             }
-            float musicTarget=gameOver?.20f:settingsOpen||autoPaused?.33f:skillType>=0?.56f:levelResults?.68f:1f;
-            musicBed=Mathf.MoveTowards(musicBed,musicTarget,Time.unscaledDeltaTime*2);
+            float musicTarget=gameOver?.25f:settingsOpen||autoPaused?.34f:skillType>=0?.60f:
+                levelResults||practiceComplete?.68f:bossActive?.82f:1f;
+            float damping = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 8);
+            musicBed = Mathf.Lerp(musicBed, musicTarget, damping);
+            UpdateMusic();
             ApplyAudio();
             RefreshReleaseUI();
             RefreshRestockPanel();
@@ -96,6 +157,7 @@ namespace GokilKisah
         {
             if(shiftTransition!=null)return;
             if(escapeInputFrame==Time.frameCount)return;escapeInputFrame=Time.frameCount;
+            if(trainingMenu && mainMenu){trainingMenu=false;return;}
             if(scoreGuideOpen){scoreGuideOpen=false;return;}if(levelMapOpen&&mainMenu){levelMapOpen=false;return;}
             if(skillType>=0&&!settingsOpen&&!replay)CancelCurrentTask();
             else SetSettingsOpen(!settingsOpen);
@@ -105,7 +167,7 @@ namespace GokilKisah
             if(shiftTransition!=null)return;
             if(actionInputFrame==Time.frameCount||settingsOpen||autoPaused||replay||!selected||mainMenu||gameOver||levelResults||shiftBriefOpen||scoreGuideOpen)return;
             actionInputFrame=Time.frameCount;
-            if(skillType>=0){bufferedActionUntil=-1;Interact();}
+            if(skillType>=0){bufferedActionUntil=-1;if(skillType==2)Interact();}
             else {bufferedActionUntil=Time.unscaledTime+.14f;if(InteractionInReach()){bufferedActionUntil=-1;Interact();}}
         }
         void GUIKeyboard()
@@ -119,7 +181,7 @@ namespace GokilKisah
         }
         void StopReplay()
         {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=null;replay=false;ResetRun(encounter);}
-        void Panel(Rect r,Color c,bool shadow=false,string uiKey="")
+        void Panel(Rect r,Color c,bool shadow=false,string uiKey="",Sprite artwork=null)
         {using(NativeUiScope(uiKey,"Panel")){
             if(drawingWorldOverlay&&!WorldOverlayVisible(r))return;
             if(!roundedPanel)
@@ -133,22 +195,30 @@ namespace GokilKisah
                 roundedPanel.Apply();panelStyle=new GUIStyle{normal={background=roundedPanel},border=new RectOffset(10,10,10,10)};
             }
             if(Event.current.type!=EventType.Repaint)return;
-            if(NativeUiReady){if(shadow)editableUI.Panel(new Rect(r.x,r.y+5,r.width,r.height),new Color(0,0,0,.18f),roundedPanel,NativeMatrix);editableUI.Panel(r,c,roundedPanel,NativeMatrix);return;}
+            if(NativeUiReady){if(shadow)editableUI.Panel(new Rect(r.x,r.y+5,r.width,r.height),new Color(0,0,0,.18f),roundedPanel,NativeMatrix);editableUI.Panel(r,c,roundedPanel,NativeMatrix,artwork);return;}
             if(shadow){GUI.color=new Color(0,0,0,.18f);panelStyle.Draw(new Rect(r.x,r.y+5,r.width,r.height),false,false,false,false);}
-            GUI.color=c;panelStyle.Draw(r,false,false,false,false);GUI.color=Color.white;
+            GUI.color=c;if(artwork)GUI.DrawTexture(r,artwork.texture);else panelStyle.Draw(r,false,false,false,false);GUI.color=Color.white;
         }}
-        bool UiButton(Rect r,string label,Color c,int size=18,string uiKey="")
+        bool UiButton(Rect r,string label,Color c,int size=18,string uiKey="",string art=null)
         {using(NativeUiScope(uiKey,"UiButton: "+label)){
             bool hover=r.Contains(Event.current.mousePosition)&&GUI.enabled;
-            Sticker(r,!GUI.enabled?Color.Lerp(c,paper,.45f):hover?Color.Lerp(c,Color.white,.17f):c, uiKey:"StoreInterface_8183");
-            ArcadeText(r,label,size,c==surface||c==arcadeCoral?arcadeCream:arcadeNavy,TextAnchor.MiddleCenter, uiKey:"StoreInterface_8284");
+            var artwork = art == null ? null : GameArtLibrary.ShiftArtwork(art);
+            Color face = artwork ? (GUI.enabled ? Color.white : new Color(.66f,.66f,.66f)) :
+                !GUI.enabled ? Color.Lerp(c,paper,.45f) : hover ? Color.Lerp(c,Color.white,.17f) : c;
+            Sticker(r,face,uiKey:"StoreInterface_8183",artwork:artwork);
+            ArcadeText(r,label,size,artwork?Color.clear:c==surface||c==arcadeCoral?arcadeCream:arcadeNavy,
+                TextAnchor.MiddleCenter, uiKey:"StoreInterface_8284");
             bool clicked=InterfaceButton(r);if(clicked)PlaySound("Click",.55f);return clicked;
         }}
         void Eyebrow(Rect r,string label,Color c) {Text(r,label,14,c,FontStyle.Bold, uiKey:"StoreInterface_8540");}
         void Shade(string uiKey="") {using(NativeUiScope(uiKey,"Shade")){Fill(new Rect(0,0,1600,900),new Color(.04f,.10f,.10f,.75f), uiKey:"StoreInterface_8598");}}
         void OnGUI()
         {
-            if(Event.current.type==EventType.Repaint)
+            CashierKeyboard();
+            GUIKeyboard();
+            bool repaint = Event.current.type == EventType.Repaint;
+            if (!repaint && !useOriginalImgui) return;
+            if(repaint)
             {
                 EnsureEditableCanvas();
                 float nativeScale=Mathf.Min(Screen.width/1600f,Screen.height/900f);
@@ -156,17 +226,28 @@ namespace GokilKisah
                 editableUI.Begin(nativeMatrix);
             }
             try { RenderInterface(); }
-            finally { if(Event.current.type==EventType.Repaint&&editableUI)editableUI.End(); }
+            finally { if(repaint&&editableUI)editableUI.End(); }
         }
         void RenderInterface()
         {
-            CashierKeyboard();GUIKeyboard();
             float scale=Mathf.Min(Screen.width/1600f,Screen.height/900f);
             GUI.matrix=Matrix4x4.identity;
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1600*scale)/2,(Screen.height-900*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
             interfaceCanvasMatrix=GUI.matrix;
-            if(shiftTransition!=null&&!shiftBriefOpen){GUI.matrix=Matrix4x4.identity;return;}
-            if(mainMenu&&!cleanCaptureMode){DrawNovemberMenu();GUI.matrix=Matrix4x4.identity;return;}
+            if(shiftTransition!=null && shiftLoadProgress<.75f){GUI.matrix=Matrix4x4.identity;return;}
+            if(mainMenu&&!cleanCaptureMode)
+            {
+                if(trainingMenu)DrawTrainingMenu();
+                else DrawNovemberMenu();
+                GUI.matrix=Matrix4x4.identity;
+                return;
+            }
+            if (InTraining && practiceComplete && !settingsOpen)
+            {
+                DrawTrainingCard();
+                GUI.matrix=Matrix4x4.identity;
+                return;
+            }
             if(levelResults&&!cleanCaptureMode)
             {
                 if(settingsOpen)DrawSettings();
@@ -180,18 +261,24 @@ namespace GokilKisah
             {
                 DrawStore();
                 if(selected)DrawShopperFeedback();
+                if(InTraining)DrawTrainingTarget();
             }
             drawingWorldOverlay=false;GUI.matrix=canvas;
             GUI.enabled=!settingsOpen;
             bool gameplayHud=selected&&skillType<0&&!settingsOpen&&!autoPaused&&!shiftBriefOpen&&!scoreGuideOpen&&!gameOver;
-            if(gameplayHud)DrawNovemberHud();
+            if(gameplayHud){if(InTraining)DrawPracticeHud();else DrawNovemberHud();}
             GUI.enabled=!settingsOpen&&!replay;
             if(showTouchControls&&gameplayHud)DrawMobileControls();
+            if(gameplayHud&&!showTouchControls&&!InTraining)DrawContextHint();
             GUI.enabled=true;
             if(!selected&&!settingsOpen)DrawArcadeSelection();
             else if(gameOver&&!settingsOpen)DrawGameOver();
             else if(skillType>=0&&!settingsOpen&&!autoPaused)DrawSkill();
-            if(!settingsOpen&&(shiftBriefOpen||autoPaused))DrawShiftBriefing(autoPaused);
+            if(!settingsOpen&&(shiftBriefOpen||autoPaused))
+            {
+                if(InTraining&&!autoPaused)DrawTrainingCard();
+                else DrawShiftBriefing(autoPaused);
+            }
             if(settingsOpen)DrawSettings();
             if(scoreGuideOpen)DrawScoreGuide();
             GUI.matrix=Matrix4x4.identity;
@@ -225,8 +312,11 @@ namespace GokilKisah
         {
             string hint=InteractionLabel();
             if(!selected||replay||skillType>=0||hint=="Move near a station")return;
-            Panel(new Rect(505,691,590,44),surface, uiKey:"StoreInterface_13311");
-            Text(new Rect(515,699,570,28),"E  ·  "+hint,19,paper,FontStyle.Bold,TextAnchor.MiddleCenter, uiKey:"StoreInterface_13364");
+            using (RuntimeUiScope("KeyboardPrompt", "Keyboard interaction"))
+            {
+                Panel(new Rect(535,787,530,48),surface);
+                Text(new Rect(546,791,508,40),"E  ·  "+hint,21,paper,FontStyle.Bold,TextAnchor.MiddleCenter);
+            }
         }
         void DrawSelection()
         {

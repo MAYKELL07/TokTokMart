@@ -18,8 +18,8 @@ namespace GokilKisah
         readonly int[] groceryPrices={400,200,500,300,400,200,100,200,300,200};
         readonly int[] smallBasketPrices={450,250,500,350,400,250,150,250,300,200};
         bool WholeRinggitCheckout { get; set; } = true;
-        bool UsesWholeRinggit(int basketCount)=>!campaignActive||CurrentLevel<=3||basketCount>=4;
-        int MaxBasketItems=>!campaignActive?3:Mathf.Clamp(3+(CurrentLevel-2)/2,3,6);
+        bool UsesWholeRinggit(int basketCount)=>InTraining||!campaignActive||CurrentLevel<=3||basketCount>=4;
+        int MaxBasketItems=>campaignActive?shiftPlan.basketCap:3;
         int UnitPrice(int item,int basketCount)=>(UsesWholeRinggit(basketCount)?groceryPrices:smallBasketPrices)[item];
         string ReceiptMoney(int sen)=>WholeRinggitCheckout?"RM "+(sen/100):Ringgit(sen);
         void FollowPlayerCamera(Camera camera)
@@ -61,12 +61,12 @@ namespace GokilKisah
             var customer=CustomerAtRegister();
             if(customer==null||customer.id!=skillTarget){skillType=-1;Toast("Customer left");return false;}
             if(!TryRinggit(priceEntry,out int total)||total!=receiptTotal)
-            {if(Time.unscaledTime<taskLastAttempt+.25f)return false;taskLastAttempt=Time.unscaledTime;if(campaignActive)priceMistakes++;taskFeedbackFailed=true;PlaySound("Miss");taskFeedback="Wrong total: -25 accuracy points. Add the receipt prices and retry.";skillFlash=Time.unscaledTime+.4f;return false;}
-            ServeCustomer();skillType=-1;PlaySound("Success");Toast("Paid · "+ReceiptMoney(receiptTotal));SetStep("04 / KEEP YOUR SHOP RUNNING","Keep serving customers, stocking shelves and clearing spills.");return true;
+            {if(Time.unscaledTime<taskLastAttempt+.25f)return false;taskLastAttempt=Time.unscaledTime;if(campaignActive)priceMistakes++;taskFeedbackFailed=true;PlaySound("Miss");taskFeedback=InTraining?"Try again. Copy the amount on the receipt.":"Wrong total. Add the receipt prices and retry.";skillFlash=Time.unscaledTime+.4f;return false;}
+            ServeCustomer();skillType=-1;Toast("Paid · "+ReceiptMoney(receiptTotal));SetStep("04 / KEEP YOUR SHOP RUNNING","Keep serving customers, stocking shelves and clearing spills.");return true;
         }
         void CashierKeyboard()
         {
-            if(skillType!=1||settingsOpen||mainMenu||replay)return;
+            if(skillType!=1||settingsOpen||mainMenu||autoPaused||replay)return;
             var e=Event.current;if(e.type!=EventType.KeyDown)return;
             int key=(int)e.keyCode;
             if(key>=(int)KeyCode.Alpha0&&key<=(int)KeyCode.Alpha9){EnterPriceDigit((char)('0'+key-(int)KeyCode.Alpha0));e.Use();}
@@ -79,7 +79,7 @@ namespace GokilKisah
         void ReturnToMainMenu()
         {
             if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=null;replay=false;
-            scoreGuideOpen=false;levelMapOpen=false;chosenLevel=0;SetSettingsOpen(false);ResetRun(Encounter.Store);selected=false;mainMenu=true;heldKeys.Clear();
+            scoreGuideOpen=false;levelMapOpen=false;trainingMenu=false;chosenLevel=0;SetSettingsOpen(false);ResetRun(Encounter.Store);selected=false;mainMenu=true;heldKeys.Clear();
         }
         void DrawMainMenu()
         {

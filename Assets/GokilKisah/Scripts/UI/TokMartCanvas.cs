@@ -15,13 +15,16 @@ namespace GokilKisah
         public AudioSource starAudio;
         readonly Dictionary<string,RawImage> controlImages=new Dictionary<string,RawImage>();
         readonly Dictionary<string,TokMartCanvasElement> elements=new Dictionary<string,TokMartCanvasElement>();
-        readonly HashSet<TokMartCanvasElement> seen=new HashSet<TokMartCanvasElement>();
+        HashSet<TokMartCanvasElement> seen = new HashSet<TokMartCanvasElement>();
+        HashSet<TokMartCanvasElement> visibleLastFrame = new HashSet<TokMartCanvasElement>();
+        bool visibilityInitialized;
         readonly Dictionary<string,int> counts=new Dictionary<string,int>();
         readonly Stack<Transform> parents=new Stack<Transform>();
         readonly Stack<string> paths=new Stack<string>();
         readonly HashSet<string> clicks=new HashSet<string>();
         readonly Dictionary<string,float> sliders=new Dictionary<string,float>();
-        Matrix4x4 sourceMatrix;
+        Matrix4x4 sourceMatrix, sourceInverse;
+        readonly Dictionary<RectTransform, CanvasGroup> animatedScreens = new Dictionary<RectTransform, CanvasGroup>();
         public bool building {get;private set;}
         [System.NonSerialized] public bool authoringBake;
         readonly Dictionary<Texture2D,Sprite> panelSprites=new Dictionary<Texture2D,Sprite>();
@@ -32,6 +35,8 @@ namespace GokilKisah
         {
             elements.Clear();
             controlImages.Clear();
+            visibilityInitialized = false;
+            visibleLastFrame.Clear();
             if(!designRoot)return;
             foreach(var e in designRoot.GetComponentsInChildren<TokMartCanvasElement>(true))
             {
@@ -59,15 +64,27 @@ namespace GokilKisah
 #endif
         }
         void EnsureEvents(){if(!EventSystem.current&&!FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include)){var go=new GameObject("UI EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));go.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();}}
-        public void Begin(Matrix4x4 matrix){if(elements.Count==0)Index();sourceMatrix=matrix;seen.Clear();counts.Clear();parents.Clear();parents.Push(designRoot);paths.Clear();paths.Push("");building=true;}
-        public void End(){foreach(var e in elements.Values)
+        public void Begin(Matrix4x4 matrix){if(elements.Count==0)Index();sourceMatrix=matrix;sourceInverse=matrix.inverse;seen.Clear();counts.Clear();parents.Clear();parents.Push(designRoot);paths.Clear();paths.Push("");building=true;}
+        public void End()
+        {
+            if (visibilityInitialized)
+                foreach (var element in visibleLastFrame) HideIfUnused(element);
+            else
             {
-                if(!e)continue;
-                bool visible=!e.hideFromGame&&seen.Contains(e);
-                if(e.gameObject.activeSelf!=visible)e.gameObject.SetActive(visible);
-                if(!visible){clicks.Remove(e.key);sliders.Remove(e.key);}
+                foreach (var element in elements.Values) HideIfUnused(element);
+                visibilityInitialized = true;
             }
-            building=false;}
+            (seen, visibleLastFrame) = (visibleLastFrame, seen);
+            building = false;
+        }
+
+        void HideIfUnused(TokMartCanvasElement element)
+        {
+            if (!element || (!element.hideFromGame && seen.Contains(element))) return;
+            if (element.gameObject.activeSelf) element.gameObject.SetActive(false);
+            clicks.Remove(element.key);
+            sliders.Remove(element.key);
+        }
 #if UNITY_EDITOR
         public IReadOnlyCollection<TokMartCanvasElement> CollectVisibleElements(Action draw)
         {
@@ -90,6 +107,21 @@ namespace GokilKisah
         }
 #endif
         public bool HasBinding(string key)=>elements.TryGetValue(key,out var element)&&element;
+        int runtimeScopeDepth;
+        internal bool GeneratingUi => runtimeScopeDepth > 0 && !CollectingPreview;
+        bool CanCreate => CanAuthor || GeneratingUi;
+        internal IDisposable RuntimeScope(string id,string title)
+        {
+            runtimeScopeDepth++;
+            return new RuntimeScopeLease(this, Scope(id, title));
+        }
+        sealed class RuntimeScopeLease : IDisposable
+        {
+            readonly TokMartCanvas owner;
+            readonly IDisposable scope;
+            public RuntimeScopeLease(TokMartCanvas owner, IDisposable scope){this.owner=owner;this.scope=scope;}
+            public void Dispose(){scope.Dispose();owner.runtimeScopeDepth--;}
+        }
         bool CanAuthor {
             get {
 #if UNITY_EDITOR
@@ -116,12 +148,16 @@ namespace GokilKisah
         {
             if(!elements.TryGetValue(key,out var e)||!e)
             {
-                if(!CanAuthor){if(!CollectingPreview)ReportMissing(key);return null;}
+                if(!CanCreate){if(!CollectingPreview)ReportMissing(key);return null;}
                 var go=new GameObject(title,typeof(RectTransform),typeof(TokMartCanvasElement));go.transform.SetParent(parents.Peek(),false);e=go.GetComponent<TokMartCanvasElement>();e.key=key;e.owner=this;e.kind=kind;
                 var r=e.GetComponent<RectTransform>();r.anchorMin=new Vector2(0,1);r.anchorMax=new Vector2(0,1);r.pivot=new Vector2(0,1);r.sizeDelta=new Vector2(1600,900);
                 elements[key]=e;
             }
-            if(!CollectingPreview)e.gameObject.SetActive(!e.hideFromGame);if(CanAuthor)e.transform.SetAsLastSibling();seen.Add(e);return e;
+            if(!CollectingPreview && e.gameObject.activeSelf == e.hideFromGame)
+                e.gameObject.SetActive(!e.hideFromGame);
+            if(CanAuthor)e.transform.SetAsLastSibling();
+            seen.Add(e);
+            return e;
         }
         public IDisposable Scope(string id,string title)
         {
@@ -129,6 +165,19 @@ namespace GokilKisah
             if(root){parents.Push(designRoot);paths.Push("");}
             string key=NextKey(id);
             var e=Element(key,title,"Group");
+            if (Application.isPlaying && !authoringBake && !CollectingPreview && e &&
+                (root || id.StartsWith("DrawSkill",StringComparison.Ordinal) ||
+                    id is "TrainingMenu" or "TrainingCard" or "DrawArcadeSelection" or "ShiftBrief"))
+            {
+                var rect = (RectTransform)e.transform;
+                if (!animatedScreens.TryGetValue(rect, out var group))
+                {
+                    group = e.gameObject.AddComponent<CanvasGroup>();
+                    animatedScreens.Add(rect, group);
+                }
+                if (!visibleLastFrame.Contains(e)) group.alpha = 0;
+                group.alpha = Mathf.MoveTowards(group.alpha, 1, Time.unscaledDeltaTime * 7.4f);
+            }
             parents.Push(e?e.transform:parents.Peek());
             paths.Push(key);
             return new ScopeLease(this,root);
@@ -143,7 +192,8 @@ namespace GokilKisah
         }
         public Rect CanvasRect(Rect rect,Matrix4x4 matrix)
         {
-            var m=sourceMatrix.inverse*matrix;var a=m.MultiplyPoint3x4(rect.min);var b=m.MultiplyPoint3x4(rect.max);return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+            if(matrix==sourceMatrix)return rect;
+            var m=sourceInverse*matrix;var a=m.MultiplyPoint3x4(rect.min);var b=m.MultiplyPoint3x4(rect.max);return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
         }
         TokMartCanvasElement Visual(string id,string title,string kind,Rect rect,Matrix4x4 matrix)
         {
@@ -153,9 +203,9 @@ namespace GokilKisah
         {
             var e=Visual("Label","Text: "+(value??"").Replace('\n',' '),"Text",rect,matrix);
             if(!e||CollectingPreview)return;var t=e.GetComponent<Text>();var tmp=t?null:e.GetComponent<TMP_Text>();
-            if(!t&&!tmp&&!CanAuthor){ReportMissing(e.key+"/Text or TMP_Text");return;}
+            if(!t&&!tmp&&!CanCreate){ReportMissing(e.key+"/Text or TMP_Text");return;}
             if(!t&&!tmp){t=e.gameObject.AddComponent<Text>();t.raycastTarget=false;t.font=style.font;t.fontSize=style.fontSize;t.alignment=style.alignment;t.horizontalOverflow=style.wordWrap?HorizontalWrapMode.Wrap:HorizontalWrapMode.Overflow;t.verticalOverflow=VerticalWrapMode.Overflow;t.supportRichText=false;}
-            int scaledSize=Mathf.RoundToInt(style.fontSize*(sourceMatrix.inverse*matrix).GetColumn(0).magnitude);
+            int scaledSize=Mathf.RoundToInt(style.fontSize*(matrix==sourceMatrix?1f:(sourceInverse*matrix).GetColumn(0).magnitude));
             e.SetText(value,style.normal.textColor,scaledSize);
         }
         public void Texture(Rect rect,Texture texture,Rect uv,Color tint,Matrix4x4 matrix,ScaleMode mode=ScaleMode.StretchToFill)
@@ -163,31 +213,36 @@ namespace GokilKisah
             if(!texture)return;
             if(mode==ScaleMode.ScaleToFit){float ratio=(float)texture.width/texture.height;if(rect.width/rect.height>ratio){float w=rect.height*ratio;rect.x+=(rect.width-w)/2;rect.width=w;}else{float h=rect.width/ratio;rect.y+=(rect.height-h)/2;rect.height=h;}}
             else if(mode==ScaleMode.ScaleAndCrop){float ratio=(float)texture.width/texture.height;float area=rect.width/rect.height;if(area>ratio){float h=ratio/area;uv=new Rect(0,(1-h)/2,1,h);}else{float w=area/ratio;uv=new Rect((1-w)/2,0,w,1);}}
-            var e=Visual("Image","Image: "+texture.name,"Image",rect,matrix);if(!e||CollectingPreview)return;var image=e.GetComponent<RawImage>();if(!image&&!CanAuthor){ReportMissing(e.key+"/RawImage");return;}if(!image){image=e.gameObject.AddComponent<RawImage>();image.raycastTarget=false;image.texture=texture;image.uvRect=uv;image.color=GuiColor(tint);}
+            var e=Visual("Image","Image: "+texture.name,"Image",rect,matrix);if(!e||CollectingPreview)return;var image=e.GetComponent<RawImage>();if(!image&&!CanCreate){ReportMissing(e.key+"/RawImage");return;}if(!image){image=e.gameObject.AddComponent<RawImage>();image.raycastTarget=false;image.texture=texture;image.uvRect=uv;image.color=GuiColor(tint);}
             e.SetImage(texture,uv,tint);
             if(e.key.StartsWith("DrawMobileControls_"))controlImages[texture.name]=image;
         }
-        public void Panel(Rect rect,Color color,Texture2D texture,Matrix4x4 matrix)
+        public void Panel(Rect rect,Color color,Texture2D texture,Matrix4x4 matrix, Sprite artwork = null)
         {
             var e=Visual("Panel","Rounded panel","Panel",rect,matrix);if(!e||CollectingPreview)return;var image=e.GetComponent<Image>();
-            if(!image&&!CanAuthor){ReportMissing(e.key+"/Image");return;}
+            if(!image&&!CanCreate){ReportMissing(e.key+"/Image");return;}
             if(!image){image=e.gameObject.AddComponent<Image>();image.raycastTarget=false;image.sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(10,10,10,10));image.type=Image.Type.Sliced;image.color=GuiColor(color);}
             if(authoringBake&&!e.hasData)
             {
                 if(!panelSprites.TryGetValue(texture,out var sprite))panelSprites[texture]=sprite=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(10,10,10,10));
                 image.sprite=sprite;
             }
+            if (artwork && image.sprite != artwork)
+            {
+                image.sprite = artwork;
+                image.type = Image.Type.Simple;
+            }
             e.SetPanel(color);
         }
         public bool Button(Rect rect,bool enabled,Matrix4x4 matrix)
         {
-            var e=Visual("Button","Button hit area","Button",rect,matrix);if(!e||CollectingPreview)return false;var b=e.GetComponent<Button>();if(!b&&!CanAuthor){ReportMissing(e.key+"/Button");return false;}if(!b){var image=e.gameObject.AddComponent<Image>();image.color=Color.clear;b=e.gameObject.AddComponent<Button>();b.transition=Selectable.Transition.None;e.Wire();}
+            var e=Visual("Button","Button hit area","Button",rect,matrix);if(!e||CollectingPreview)return false;var b=e.GetComponent<Button>();if(!b&&!CanCreate){ReportMissing(e.key+"/Button");return false;}if(!b){var image=e.gameObject.AddComponent<Image>();image.color=Color.clear;b=e.gameObject.AddComponent<Button>();b.transition=Selectable.Transition.None;e.Wire();}
             b.interactable=enabled&&!e.disableInteraction;
             return clicks.Remove(e.key)&&b.isActiveAndEnabled&&b.IsInteractable();
         }
         public float Slider(Rect rect,float value,bool enabled,Matrix4x4 matrix)
         {
-            var e=Visual("Slider","Slider hit area","Slider",rect,matrix);if(!e||CollectingPreview)return value;var s=e.GetComponent<Slider>();if(!s&&!CanAuthor){ReportMissing(e.key+"/Slider");return value;}if(!s){var image=e.gameObject.AddComponent<Image>();image.color=Color.clear;s=e.gameObject.AddComponent<Slider>();s.transition=Selectable.Transition.None;s.minValue=0;s.maxValue=1;var handle=new GameObject("Handle area",typeof(RectTransform));handle.transform.SetParent(e.transform,false);var h=handle.GetComponent<RectTransform>();h.anchorMin=Vector2.zero;h.anchorMax=Vector2.one;h.offsetMin=h.offsetMax=Vector2.zero;s.handleRect=h;e.Wire();}
+            var e=Visual("Slider","Slider hit area","Slider",rect,matrix);if(!e||CollectingPreview)return value;var s=e.GetComponent<Slider>();if(!s&&!CanCreate){ReportMissing(e.key+"/Slider");return value;}if(!s){var image=e.gameObject.AddComponent<Image>();image.color=Color.clear;s=e.gameObject.AddComponent<Slider>();s.transition=Selectable.Transition.None;s.minValue=0;s.maxValue=1;var handle=new GameObject("Handle area",typeof(RectTransform));handle.transform.SetParent(e.transform,false);var h=handle.GetComponent<RectTransform>();h.anchorMin=Vector2.zero;h.anchorMax=Vector2.one;h.offsetMin=h.offsetMax=Vector2.zero;s.handleRect=h;e.Wire();}
             s.interactable=enabled&&!e.disableInteraction;
             if(sliders.Remove(e.key,out var changed)&&s.isActiveAndEnabled&&s.IsInteractable())value=changed;s.SetValueWithoutNotify(value);return value;
         }

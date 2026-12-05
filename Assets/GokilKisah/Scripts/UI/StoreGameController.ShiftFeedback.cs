@@ -35,11 +35,11 @@ namespace GokilKisah
         void EnsureShiftCleanupWork()
         {
             if(!campaignActive||sceneShelves.Length==0)return;
-            int desired=Mathf.Min(2,Mathf.Max(0,CleanGoal-hazardsCleared));
+            int desired = Mathf.Min(shiftPlan.openingSpills, Mathf.Max(0, CleanGoal - hazardsCleared));
             for(int i=0;i<sceneShelves.Length*3&&spills.Count<desired;i++)
             {
                 var offset=i%3==0?new Vector2(0,70):i%3==1?new Vector2(-70,45):new Vector2(70,45);
-                var p=ShelfPoint((i/3+hazardsCleared)%sceneShelves.Length)+offset;
+                var p=ShelfPoint((i/3+hazardsCleared+shiftPlan.shelfOffset)%sceneShelves.Length)+offset;
                 TrySpawnSpill(p);
             }
         }

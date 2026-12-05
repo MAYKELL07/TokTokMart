@@ -7,7 +7,7 @@ namespace GokilKisah
     {
         enum PartnerTask { Idle, StepAside, Checkout, Mop, CollectCrate, Restock, PickUp }
 
-        const float PartnerSpeed = 135f;
+        const float PartnerSpeed = 151f;
         const float PartnerCheckoutSeconds = 5.5f;
         const float PartnerTaskDistance = 8f;
         PartnerTask partnerTask;
@@ -55,7 +55,7 @@ namespace GokilKisah
 
         void UpdateAI(float dt)
         {
-            if (!sceneInitialized || dt <= 0) return;
+            if (!sceneInitialized || dt <= 0 || InTraining) return;
             var focus = campaignActive ? Targets.focus : ShiftFocus.Warmup;
             var shopper = CustomerAtRegister();
             partnerSearchIn -= dt;

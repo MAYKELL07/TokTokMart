@@ -119,7 +119,7 @@ namespace GokilKisah
             customerArrival-=dt;
             bool doorFree=true;
             foreach(var c in customers)if(Vector2.Distance(c.position,ShopDoor)<65)doorFree=false;
-            if(customerArrival<=0&&customers.Count<CustomerLimit&&doorFree)
+            if(!InTraining&&customerArrival<=0&&customers.Count<CustomerLimit&&doorFree)
             {SpawnCustomer();customerArrival=CurrentArrivalInterval;}
             for(int n=customers.Count-1;n>=0;n--)
             {
@@ -127,7 +127,7 @@ namespace GokilKisah
                 c.slipCooldown-=dt;
                 if(c.state==ShopperState.Queuing)
                 {
-                    c.timer+=dt;
+                    if(!InTraining && !(skillType==1 && skillTarget==c.id))c.timer+=dt;
                     if(c.timer>CustomerPatience)
                     {c.angry=true;Speak(c,"Lambatnya! My queue number grew a beard.");LeaveRegister(c);missedCustomers++;chaos=Mathf.Min(100,chaos+8);if(skillType==1&&skillTarget==c.id)skillType=-1;Toast("Customer left · -100 pts");PlaySound("Miss",.55f);}
                 }
@@ -136,7 +136,7 @@ namespace GokilKisah
                 if(c.state==ShopperState.Picking)
                 {
                     c.timer+=dt;
-                    if(c.timer>=1.1f+(c.id%3==0?2.3f:0))
+                    if(c.timer>=0.85f+(c.id%3==0?1.20f:0))
                     {
                         // Stock is removed when collected. Payment never takes stock a second time.
                         if(shelfStock[c.shelf]>0)
@@ -165,7 +165,7 @@ namespace GokilKisah
                 }
                 if(c.state==ShopperState.Browsing&&shelfStock[c.shelf]==0){ChooseShelf(c);continue;}
                 if(entrancePresentation&&(c.state==ShopperState.Entering||c.state==ShopperState.Leaving)&&Vector2.Distance(c.position,ShopDoor)<100&&!entrancePresentation.IsPassable)continue;
-                float speed=c.scared>0?130:100+(c.id%3)*12;
+                float speed=c.scared>0?152:118+(c.id%3)*12;
                 bool nearSpill=false;
                 foreach(var spill in spills)
                 {

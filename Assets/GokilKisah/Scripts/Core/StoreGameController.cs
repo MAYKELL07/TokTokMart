@@ -13,7 +13,7 @@ namespace GokilKisah
         public enum Encounter { Store, Goblins, KKung, Salmah, Bo }
         [Serializable] public class Tuning
         {
-            public float moveSpeed = 260, rayWait = 5, boDeadline = 18, nailRange = 165;
+            public float moveSpeed = 300, rayWait = 5, boDeadline = 18, nailRange = 165;
             public int nailHits = 3;
         }
         public Tuning tuning = new Tuning();
@@ -88,6 +88,7 @@ namespace GokilKisah
         {
             if(campaignActive){tuning.rayWait=5;tuning.boDeadline=18;tuning.nailHits=3;}
             shiftBriefOpen=false;
+            practiceTask=PracticeTask.None;practiceComplete=false;
             ResetSpillLifecycle();
             campaignActive=false;levelResults=false;bossActive=false;mandatoryBossPending=false;
             ResetStamina();cameraInitialized=false; priceEntry=""; taskCombo=0; skillType=-1; playerVelocity=Vector2.zero; touchMove=Vector2.zero;
@@ -125,7 +126,7 @@ namespace GokilKisah
             UpdatePolish();
             UpdateMobileControls();
             pulse+=Time.deltaTime;
-            if(shiftTransition!=null || mainMenu || !selected || gameOver || levelResults || settingsOpen || autoPaused || shiftBriefOpen || scoreGuideOpen) return;
+            if(shiftTransition!=null || mainMenu || !selected || practiceComplete || gameOver || levelResults || settingsOpen || autoPaused || shiftBriefOpen || scoreGuideOpen) return;
             float dt=Time.deltaTime; shiftTime+=dt;TickShiftFeedback(dt);
             if(!replay&&!verificationRunning)
             {
@@ -147,6 +148,7 @@ namespace GokilKisah
             UpdateEncounter(dt);
             if(canFlying) { flyingCan=Vector2.MoveTowards(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position),680*dt); if(Vector2.Distance(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position))<8)FinishBoReturn(); }
             TrackArtistMotion();
+            TickTraining();
             TickCampaign(dt,gameplayShiftPlaytest);
         }
         void UpdateEncounter(float dt)
@@ -194,7 +196,7 @@ namespace GokilKisah
         }
         public void Interact()
         {
-            if(!selected||gameOver||levelResults||settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||replay && demoRoutine==null)return;
+            if(!selected||practiceComplete||gameOver||levelResults||settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||replay && demoRoutine==null)return;
             if(skillType>=0) { AttemptSkill();return; }
             if(TryEncounterInteraction())return;
             int droppedIndex=NearestDroppedItem();
@@ -208,17 +210,18 @@ namespace GokilKisah
             Toast("Move closer");
         }
         void BeginSkill(int type,int target) {if(type==2)CaptureMopTarget(target);else mopTargetView=null;PrepareTask(type);PlaySound("Click");playerVelocity=Vector2.zero;skillType=type;skillTarget=target;skillClock=0;skillScans=0;taskElapsed=0;taskLastAttempt=-1;taskFeedbackFailed=false;if(type==0)PrepareRestock();}
-        float SkillMarker() {return Mathf.PingPong(skillClock*(.75f+.08f*taskCombo)*TaskDifficulty,1);}
+        float SkillMarker() {return Mathf.PingPong(skillClock*(InTraining?.48f:(.75f+.08f*taskCombo)*TaskDifficulty),1);}
+        int MopHitsRequired => practiceTask == PracticeTask.Cleaning ? 2 : 4;
         float SkillZoneCenter()=>taskCombo%2==0?.35f:.65f;
-        float SkillZoneHalf()=>Mathf.Max(.07f,Mathf.Max(.11f,.18f-taskCombo*.025f)/TaskDifficulty);
+        float SkillZoneHalf()=>InTraining ? .25f : Mathf.Max(.07f,Mathf.Max(.11f,.18f-taskCombo*.025f)/TaskDifficulty);
         public bool AttemptSkill()
         {
             if(skillType<=0)return false; if(skillType==1)return SubmitPrice();
             if(Time.unscaledTime<taskLastAttempt+.18f)return false;taskLastAttempt=Time.unscaledTime;float marker=SkillMarker();
             if(Mathf.Abs(marker-SkillZoneCenter())>SkillZoneHalf()){RecordTaskMiss(marker<SkillZoneCenter()?"Left of the green zone":"Right of the green zone");return false;}
             PlaySound("Mop");
-            taskFeedbackFailed=false;taskCombo++;skillScans=taskCombo;taskFeedback="Nice! "+taskCombo+" / 4";
-            if(taskCombo<4){skillClock=0;return true;}
+            taskFeedbackFailed=false;taskCombo++;skillScans=taskCombo;taskFeedback="Nice! "+taskCombo+" / "+MopHitsRequired;
+            if(taskCombo<MopHitsRequired){skillClock=0;return true;}
             if(FinishMopPatch())hazardsCleared++;
             SetStep("05 / STORE LOOP COMPLETE","Keep stocking, serving and cleaning.");
             FinishStoreTask("Spill cleaned");return true;
@@ -229,7 +232,7 @@ namespace GokilKisah
             var shopper=CustomerAtRegister();
             if(shopper==null)return;
             if(campaignActive)foreach(int item in shopper.items)salesCents+=UnitPrice(item,shopper.basket);
-            LeaveRegister(shopper);served++;chaos=Mathf.Max(0,chaos-2);PlaySound("Confirm");
+            LeaveRegister(shopper);served++;chaos=Mathf.Max(0,chaos-2);PlaySound("TillPaid",.68f);
         }
         public void StartReplay(Encounter next) {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=StartCoroutine(Demo(next));}
         IEnumerator Go(Vector2 goal)

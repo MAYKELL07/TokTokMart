@@ -22,10 +22,12 @@ namespace GokilKisah
             }
             style.normal.textColor=color;EditableLabel(r,value,style);
         }}
-        void Sticker(Rect r,Color color,bool shadow=true,float border=4,string uiKey="")
+        void Sticker(Rect r,Color color,bool shadow=true,float border=4,string uiKey="",Sprite artwork=null)
         {using(NativeUiScope(uiKey,"Sticker")){
             if(shadow)Panel(new Rect(r.x+1,r.y+7,r.width,r.height),new Color(.04f,.10f,.13f,.28f), uiKey:"ArcadeInterface_1464");
-            Panel(r,arcadeNavy, uiKey:"ArcadeInterface_1554");Panel(new Rect(r.x+border,r.y+border,r.width-border*2,r.height-border*2),color, uiKey:"ArcadeInterface_1574");
+            Panel(r,artwork?Color.clear:arcadeNavy, uiKey:"ArcadeInterface_1554");
+            Panel(new Rect(r.x+border,r.y+border,r.width-border*2,r.height-border*2),color,
+                uiKey:"ArcadeInterface_1574",artwork:artwork);
         }}
         void Keycap(Rect r,string key,string uiKey="")
         {using(NativeUiScope(uiKey,"Keycap")){Sticker(r,arcadeCream,false,3, uiKey:"ArcadeInterface_1713");ArcadeText(r,key,22,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_1744");}}
@@ -211,23 +213,25 @@ namespace GokilKisah
             if(skillType==1){DrawCashier();return;}
             Shade(uiKey:"ArcadeInterface_16708");Sticker(new Rect(392,227,816,443),arcadeCream,true,6, uiKey:"ArcadeInterface_16716");
             Panel(new Rect(398,233,804,90),arcadeCoral, uiKey:"ArcadeInterface_16783");
-            Icon(new Rect(424,248,62,62),"clean",arcadeCream, uiKey:"ArcadeInterface_16864");
+            using(NativeUiScope("ArcadeInterface_16864","Mop"))
+                EditableTexture(new Rect(438,247,42,66),GameArtLibrary.ShiftArtwork("Mop").texture,ScaleMode.ScaleToFit);
             ArcadeText(new Rect(505,245,650,67),"MAKE IT SPARKLE!",36,arcadeCream, uiKey:"ArcadeInterface_16948");
             DrawTaskCountdown(new Rect(439,325,722,22));DrawTaskDrive();
-            const int required=4;
+            int required=MopHitsRequired;
             for(int i=0;i<required;i++)
             {
-                var r=new Rect(698+i*58-required*29,354,46,46);Sticker(r,i<taskCombo?arcadeTeal:new Color(.79f,.84f,.78f),false,3, uiKey:"ArcadeInterface_17219");
-                if(i<taskCombo)Icon(new Rect(r.x+6,r.y+6,34,34),"check",arcadeCream, uiKey:"ArcadeInterface_17319");
-                else ArcadeText(r,(i+1).ToString(),22,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_17395");
+                var r=new Rect(698+i*58-required*29,354,46,46);
+                Sticker(r,Color.white,false,3,uiKey:"ArcadeInterface_17219",
+                    artwork:GameArtLibrary.ShiftArtwork(i<taskCombo?"CleanChecked":"CleanEmpty"));
+                if(i>=taskCombo)ArcadeText(r,(i+1).ToString(),22,arcadeNavy,TextAnchor.MiddleCenter,uiKey:"ArcadeInterface_17395");
             }
-            ArcadeText(new Rect(428,408,744,34),"Tap DO IT or press E / SPACE inside the green zone.",23,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_17491");
-            Sticker(new Rect(439,465,722,43),new Color(.75f,.79f,.71f),false,4, uiKey:"ArcadeInterface_17631");
-            Panel(new Rect(446+708*(SkillZoneCenter()-SkillZoneHalf()),471,708*SkillZoneHalf()*2,31),arcadeTeal, uiKey:"ArcadeInterface_17712");
-            Sticker(new Rect(446+SkillMarker()*708-7,454,14,65),Time.unscaledTime<skillFlash?arcadeCoral:arcadeGold,false,3, uiKey:"ArcadeInterface_17826");
+            ArcadeText(new Rect(428,408,744,34),MobileInterface ? "Tap DO IT when the marker crosses green." : "Press E / SPACE when the marker crosses green.",23,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_17491");
+            Sticker(new Rect(439,465,722,43),Color.white,false,4,uiKey:"ArcadeInterface_17631",artwork:GameArtLibrary.ShiftArtwork("CleanTrack"));
+            Panel(new Rect(446+708*(SkillZoneCenter()-SkillZoneHalf()),471,708*SkillZoneHalf()*2,31),Color.white,uiKey:"ArcadeInterface_17712",artwork:GameArtLibrary.ShiftArtwork("CleanZone"));
+            Sticker(new Rect(446+SkillMarker()*708-9,454,18,65),Time.unscaledTime<skillFlash?arcadeCoral:Color.white,false,2,uiKey:"ArcadeInterface_17826",artwork:GameArtLibrary.ShiftArtwork("CleanMarker"));
             GUI.enabled=!replay;
-            if(UiButton(new Rect(439,563,487,64),"SPACE  /  DO IT!",arcadeGold,28, uiKey:"ArcadeInterface_17988"))AttemptSkill();
-            if(UiButton(new Rect(946,563,215,64),"CANCEL",arcadeCream,24, uiKey:"ArcadeInterface_18087"))CancelCurrentTask();
+            if(UiButton(new Rect(439,563,487,64),"DO IT",arcadeGold,28,uiKey:"ArcadeInterface_17988",art:"CleanButton"))AttemptSkill();
+            if(UiButton(new Rect(946,563,215,64),"CANCEL",arcadeCream,24,uiKey:"ArcadeInterface_18087",art:"CleanCancel"))CancelCurrentTask();
             GUI.enabled=true;
             if(taskFeedback.Length>0)Text(new Rect(445,524,710,28),taskFeedback,18,taskFeedbackFailed?arcadeCoral:arcadeTeal,FontStyle.Bold,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_18257");
         }}
@@ -243,7 +247,7 @@ namespace GokilKisah
             Text(new Rect(599,347,112,197),receiptPricesText,21,arcadeNavy,FontStyle.Normal,TextAnchor.UpperRight, uiKey:"ArcadeInterface_19106");
             DrawTaskCountdown(new Rect(372,558,338,16));
             if(taskFeedback.Length>0)Text(new Rect(371,608,340,66),taskFeedback,19,arcadeCoral,FontStyle.Bold, uiKey:"ArcadeInterface_19263");
-            if(UiButton(new Rect(372,678,338,43),"CANCEL  /  ESC",new Color(.83f,.87f,.79f),19, uiKey:"ArcadeInterface_19353"))skillType=-1;
+            if(UiButton(new Rect(372,678,338,43),"CANCEL",new Color(.83f,.87f,.79f),19,uiKey:"ArcadeInterface_19353",art:"CheckoutCancel"))CancelCurrentTask();
             Sticker(new Rect(762,158,492,582),new Color(.33f,.65f,.60f),false,3, uiKey:"ArcadeInterface_19460");
             ArcadeText(new Rect(785,174,446,42),"TOKTOK TILL",30,arcadeCream,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_19542");
             Sticker(new Rect(785,228,446,83),Time.unscaledTime<skillFlash?arcadeCoral:arcadeNavy,false,4, uiKey:"ArcadeInterface_19645");
@@ -256,7 +260,7 @@ namespace GokilKisah
             {if(i==9)EnterPricePoint();else if(i==11){if(priceEntry.Length>0)priceEntry=priceEntry.Substring(0,priceEntry.Length-1);}else EnterPriceDigit(keys[i][0]);}
             }
             GUI.enabled=!replay;
-            if(UiButton(new Rect(785,637,446,68),"CHARGE  /  ENTER",arcadeGold,28, uiKey:"ArcadeInterface_20284"))SubmitPrice();
+            if(UiButton(new Rect(785,637,446,68),"CHARGE",arcadeGold,28,uiKey:"ArcadeInterface_20284",art:"CheckoutCharge"))SubmitPrice();
             GUI.enabled=true;
         }}
     }

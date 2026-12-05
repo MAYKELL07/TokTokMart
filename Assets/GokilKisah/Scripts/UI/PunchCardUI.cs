@@ -39,6 +39,8 @@ namespace GokilKisah
         float loadingWidth;
         Texture regularCardArt;
         float resultsOpened;
+        CanvasGroup mapGroup, resultsGroup;
+        float mapOpened;
 
         internal void Connect(Action<int> select, Action<int> turnPage, Action start, Action closeMap, Action<int> result)
         {
@@ -55,6 +57,8 @@ namespace GokilKisah
             replay.onClick.AddListener(() => result(1));
             levelSelect.onClick.AddListener(() => result(2));
 
+            mapGroup = map.gameObject.AddComponent<CanvasGroup>();
+            resultsGroup = results.gameObject.AddComponent<CanvasGroup>();
             regularCardArt = cardArt.texture;
             loadingWidth = loadingFill.rect.width;
             for (int i = 0; i < resultStars.Length; i++)
@@ -74,12 +78,16 @@ namespace GokilKisah
 
         public void Show(bool showMap, bool showResults, float progress)
         {
-            map.gameObject.SetActive(showMap && progress < 0);
+            bool mapVisible = showMap && progress < 0;
+            if (mapVisible && !map.gameObject.activeSelf) mapOpened = Time.unscaledTime;
+            map.gameObject.SetActive(mapVisible);
+            if (mapVisible && mapGroup) mapGroup.alpha = EaseIn(mapOpened, .17f);
             bool visible = showResults && progress < 0;
             if (visible && !results.gameObject.activeSelf) resultsOpened = Time.unscaledTime;
             results.gameObject.SetActive(visible);
             if (visible)
             {
+                if (resultsGroup) resultsGroup.alpha = EaseIn(resultsOpened, .22f);
                 for (int i = 0; i < resultStars.Length; i++)
                 {
                     float t = Mathf.Clamp01((Time.unscaledTime - resultsOpened - .12f * i) * 5);
@@ -90,9 +98,12 @@ namespace GokilKisah
             if (progress >= 0)
             {
                 loadingFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, loadingWidth * Mathf.Clamp01(progress * 1.25f));
-                loadingGroup.alpha = progress < .82f ? 1 : Mathf.Clamp01((1 - progress) / .18f);
+                loadingGroup.alpha = progress < .75f ? Mathf.SmoothStep(.18f, 1, progress / .75f) :
+                    Mathf.SmoothStep(0, 1, Mathf.Clamp01((1 - progress) / .25f));
             }
         }
+
+        static float EaseIn(float start, float duration) => Mathf.SmoothStep(0, 1, (Time.unscaledTime - start) / duration);
 
         public void BindMap(int first, int selected, int unlocked, Func<int, int> stars, string hint, string boss)
         {
@@ -106,7 +117,7 @@ namespace GokilKisah
                 tile.button.interactable = canPlay;
                 tile.title.color = canPlay ? Navy : Muted;
                 tile.title.text = canPlay ? "SHIFT " + level.ToString("00") : "LOCKED";
-                tile.status.text = new ShiftTargets(level).Title;
+                tile.status.text = new ShiftTargets(level).Title.ToUpperInvariant();
                 tile.status.color = canPlay ? Navy : Muted;
                 int earned = canPlay ? stars(level) : 0;
                 for (int j = 0; j < tile.stars.Length; j++)
@@ -116,7 +127,7 @@ namespace GokilKisah
             var target = new ShiftTargets(selected);
             cardArt.texture = selected % 5 == 0 ? GameArtLibrary.UI("PunchCardBoss") : regularCardArt;
             shiftLabel.text = "SHIFT " + selected.ToString("00");
-            shiftTitle.text = target.Title;
+            shiftTitle.text = target.Title.ToUpperInvariant();
             shiftHint.text = hint;
             shiftTargets.text = target.serve + " customers\n" + target.stock + " restock" + (target.stock == 1 ? "" : "s")
                 + "\n" + target.clean + " spill" + (target.clean == 1 ? "" : "s");

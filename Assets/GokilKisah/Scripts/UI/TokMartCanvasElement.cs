@@ -32,14 +32,18 @@ namespace GokilKisah
             {
                 originalRect=source;
                 hasLayout=true;
-                if(owner&&owner.authoringBake)
+                if(owner&&(owner.authoringBake||owner.GeneratingUi))
                 {
                     rt.anchoredPosition=new Vector2(source.x,-source.y);
                     rt.sizeDelta=source.size;
                 }
             }
             if(!captured){authoredPosition=rt.anchoredPosition;authoredSize=rt.sizeDelta;captured=true;}
-            if(animateLayout){rt.anchoredPosition=authoredPosition+new Vector2(source.x-originalRect.x,-source.y+originalRect.y);rt.sizeDelta=authoredSize+source.size-originalRect.size;}
+            if (!animateLayout) return;
+            var position = authoredPosition + new Vector2(source.x - originalRect.x, -source.y + originalRect.y);
+            var size = authoredSize + source.size - originalRect.size;
+            if (rt.anchoredPosition != position) rt.anchoredPosition = position;
+            if (rt.sizeDelta != size) rt.sizeDelta = size;
         }
         bool capturedArt;
         bool liveText, liveColor, liveFontSize, liveTexture, liveUV;
@@ -69,7 +73,7 @@ namespace GokilKisah
                 originalColor = color;
                 originalFontSize = size;
                 hasData = true;
-                if (owner && owner.authoringBake)
+                if (owner && (owner.authoringBake || owner.GeneratingUi))
                 {
                     var initialTint = TokMartCanvas.GuiColor(color);
                     if (text) { text.text = value; text.color = initialTint; text.fontSize = size; }

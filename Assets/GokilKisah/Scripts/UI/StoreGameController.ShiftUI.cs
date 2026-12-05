@@ -55,6 +55,7 @@ namespace GokilKisah
         void TickShiftFeedback(float dt)
         {
             float left=ShiftBudget-shiftTime;
+            if(InTraining)return;
             if(skillType>0){taskElapsed+=dt;if(taskElapsed>=TaskBudget){RecordTaskMiss("Task timed out");skillType=-1;Toast("Task timed out");}}
             if(campaignActive&&left<=30&&left+dt>30)Toast("Closing in 30s");
             if(campaignActive&&left<=10&&left+dt>10)Toast("Closing in 10s");
@@ -66,7 +67,7 @@ namespace GokilKisah
         void DrawTaskCountdown(Rect r)
         {using(NativeUiScope("TaskDeadline","Task time remaining")){
             float left=Mathf.Max(0,TaskBudget-taskElapsed);Fill(r,new Color(.14f,.22f,.23f));Fill(new Rect(r.x,r.y,r.width*left/TaskBudget,r.height),left<=5?arcadeCoral:arcadeTeal);
-            ArcadeText(new Rect(r.x,r.y-1,r.width,r.height+2),"TIME LEFT "+Mathf.CeilToInt(left)+"s",16,arcadeCream,TextAnchor.MiddleCenter);
+            ArcadeText(new Rect(r.x,r.y-1,r.width,r.height+2),InTraining?"PRACTICE":"TIME LEFT "+Mathf.CeilToInt(left)+"s",16,arcadeCream,TextAnchor.MiddleCenter);
         }}
         void DrawTaskDrive()
         {using(NativeUiScope("TaskDrive","Task progress and icon")){
@@ -74,7 +75,7 @@ namespace GokilKisah
             var progress=new Rect(417,357,26,62);
             using(NativeUiScope("","Fill"))
             {
-                float amount=Mathf.Clamp01(taskCombo/4f);
+                float amount=Mathf.Clamp01((float)taskCombo/MopHitsRequired);
                 float height=progress.height*amount;
                 EditableTextureUV(new Rect(progress.x,progress.yMax-height,progress.width,height),GameArtLibrary.UI("ProgressBar01a"),new Rect(0,0,1,amount));
             }

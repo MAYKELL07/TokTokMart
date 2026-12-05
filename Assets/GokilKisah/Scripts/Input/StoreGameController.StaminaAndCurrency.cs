@@ -16,7 +16,7 @@ namespace GokilKisah
         float MovementSpeed(bool requested,bool moving)
         {
             IsSprinting=requested&&moving&&skillType<0&&!sprintExhausted&&Stamina>0;
-            return tuning.moveSpeed*(IsSprinting?sprintMultiplier:1);
+            return tuning.moveSpeed * (IsSprinting ? sprintMultiplier : 1);
         }
         void UpdateStamina(float dt,bool moved)
         {

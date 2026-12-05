@@ -65,15 +65,15 @@ namespace GokilKisah
             probe.Apply(Vector2.right*410,26,0,Vector2.one,0);check(probe.artwork.flipX,"Rightward travel mirrors the supplied walk");
             probe.Apply(Vector2.right*400,23,0,Vector2.one,0);check(!probe.artwork.flipX,"Leftward travel restores the supplied facing");Destroy(probe.gameObject);
 
-            var curve=new List<string>{"shift,customers,restocks,cleanups,seconds,required_work_per_second"};float pressure=0;int previousServed=0;
+            var curve=new List<string>{"shift,customers,restocks,cleanups,seconds,required_work_per_second"};
             for(int level=1;level<=40;level++)
             {
                 var target=new ShiftTargets(level);float nextPressure=target.workloadSeconds/target.duration;
-                check(target.serve>previousServed&&nextPressure>pressure,"Shift "+level+" raises its customer goal and workload per available second");
-                pressure=nextPressure;previousServed=target.serve;
+                check(target.serve>0&&target.stock>0&&target.clean>0&&nextPressure<1,
+                    "Shift "+level+" fits its tasks within the time budget");
                 if(level<=20)curve.Add(level+","+target.serve+","+target.stock+","+target.clean+","+target.duration+","+nextPressure.ToString("F4",System.Globalization.CultureInfo.InvariantCulture));
                 BeginCampaignLevel(level,false);
-                check(spills.Count>=Mathf.Min(2,CleanGoal),"Shift "+level+" opens with reachable cleanup work");
+                check(spills.Count>=Mathf.Min(shiftPlan.openingSpills,CleanGoal),"Shift "+level+" opens with reachable cleanup work");
             }
             File.WriteAllLines(Path.Combine(directory,"shift-curve.csv"),curve);
             BeginCampaignLevel(13,false);bool cleanupAvailable=true;

@@ -50,6 +50,23 @@ namespace GokilKisah
                 textures[name] = value = Resources.Load<Texture2D>("NovemberArt/UI/" + name);
             return value;
         }
+        static readonly Dictionary<string, Sprite> shiftArt = new Dictionary<string, Sprite>();
+        public static Sprite ShiftArtwork(string name)
+        {
+            if (!shiftArt.TryGetValue(name, out var sprite))
+                shiftArt[name] = sprite = Resources.Load<Sprite>("NovemberArt/ShiftArt/" + name);
+            return sprite;
+        }
+        internal static void ReplaceWorldArtwork(SpriteRenderer renderer, Sprite sprite)
+        {
+            if (!renderer || !renderer.sprite || !sprite || renderer.sprite == sprite) return;
+            Vector2 size = renderer.bounds.size;
+            renderer.sprite = sprite;
+            var newSize = renderer.bounds.size;
+            if (newSize.x < .0001f || newSize.y < .0001f) return;
+            float scale = Mathf.Min(size.x / newSize.x, size.y / newSize.y);
+            renderer.transform.localScale *= scale;
+        }
         public static Sprite Walk(string skin, int frame)
         {
             if (!walks.TryGetValue(skin, out var frames))

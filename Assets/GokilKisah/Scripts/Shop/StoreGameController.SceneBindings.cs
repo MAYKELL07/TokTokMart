@@ -97,6 +97,7 @@ namespace GokilKisah
         {var points=new Vector2[items.Length];for(int i=0;i<items.Length;i++)points[i]=ShopLayout.ToGame(items[i].position);return points;}
         void ReadManualSceneEdits()
         {
+#if UNITY_EDITOR
             if(!sceneInitialized||initialSpillPositions.Count!=authoredSpills.Length)return;
             if(GeometryWasEdited())RefreshSceneGeometry();
             if(shop.playerCharacter.WasMovedInScene())player=ShopLayout.ToGame(shop.playerCharacter.transform.position);
@@ -106,6 +107,7 @@ namespace GokilKisah
             if(spillViews.Count==spills.Count)for(int i=0;i<spills.Count;i++)
                 if(spillViews[i]&&spillViews[i].gameObject.activeSelf&&spillViews[i].HasManualEdit)
                     spills[i]=spillViews[i].Position;
+#endif
         }
         bool SceneWalkable(Vector2 p)
         {
@@ -145,6 +147,10 @@ namespace GokilKisah
             spillViews.Clear();
             for(int i=0;i<authoredSpills.Length;i++)if(authoredSpills[i]){authoredSpills[i].ApplyPosition(initialSpillPositions[i]);authoredSpills[i].gameObject.SetActive(true);spillViews.Add(authoredSpills[i]);}
             CollapseStackedSpills();if(shop.spillTemplate)shop.spillTemplate.gameObject.SetActive(false);
+            if(shop.breakerApproach)GameArtLibrary.ReplaceWorldArtwork(shop.lightSwitch, GameArtLibrary.ShiftArtwork("Breaker"));
+            for (int i = 0; i < authoredSpills.Length; i++)
+                if (authoredSpills[i]) GameArtLibrary.ReplaceWorldArtwork(authoredSpills[i].artwork,
+                    GameArtLibrary.ShiftArtwork(SpillVariants[i % SpillVariants.Length]));
         }
         bool ClearSpill(int index)
         {
@@ -156,13 +162,20 @@ namespace GokilKisah
         }
         void RetireSpillView(SpillHazard view)
         {if(!view)return;view.gameObject.SetActive(false);if(view.runtimeSpawned)Destroy(view.gameObject);}
+        static readonly string[] SpillVariants = { "PuddleA", "PuddleB", "PuddleC" };
         void SyncSpillViews()
         {
             while(spillViews.Count>spills.Count){int last=spillViews.Count-1;RetireSpillView(spillViews[last]);spillViews.RemoveAt(last);}
             while(spillViews.Count<spills.Count)
             {
                 var view=Instantiate(shop.spillTemplate,runtimeObjects);view.name="Water spill";view.runtimeSpawned=true;view.gameObject.SetActive(true);
-                if(view.artwork)view.artwork.sortingOrder=-900;spillViews.Add(view);
+                if(view.artwork)
+                {
+                    view.artwork.sortingOrder=-900;
+                    string variation = SpillVariants[(spillViews.Count + hazardsCleared + CurrentLevel) % SpillVariants.Length];
+                    GameArtLibrary.ReplaceWorldArtwork(view.artwork, GameArtLibrary.ShiftArtwork(variation));
+                }
+                spillViews.Add(view);
             }
             for(int i=0;i<spills.Count;i++)if(spillViews[i])spillViews[i].ApplyPosition(spills[i]);
         }

@@ -66,7 +66,7 @@ namespace GokilKisah
             levelMapOpen = false;
             mainMenu = false;
             selected = false;
-            PlaySound("ClockIn");
+            PlaySound("CardPunch", .72f);
         }
 
         void ClosePunchMap()
@@ -99,23 +99,20 @@ namespace GokilKisah
             bufferedActionUntil = -1;
             ReleaseMobileControls();
             playerVelocity = Vector2.zero;
-            PlaySound("ClockIn", .68f);
+            PlaySound("ClockIn", .58f);
             float start = Time.unscaledTime;
             yield return null;
 
-            // Queue imports in the background so the opening screen can render while Unity prepares them.
-            var first = Resources.LoadAsync<Texture2D>("NovemberArt/KeeperIdle/Sam");
-            var second = Resources.LoadAsync<Texture2D>("NovemberArt/KeeperIdle/Zack");
-            while (!first.isDone || !second.isDone || Time.unscaledTime - start < .34f)
+            while (Time.unscaledTime - start < .15f)
             {
-                shiftLoadProgress = Mathf.Min(.7f, (Time.unscaledTime - start) * 2);
+                shiftLoadProgress = Mathf.SmoothStep(0, .75f, (Time.unscaledTime - start) / .15f);
                 yield return null;
             }
             opening();
             float reveal = Time.unscaledTime;
-            while (Time.unscaledTime - reveal < .22f)
+            while (Time.unscaledTime - reveal < .24f)
             {
-                shiftLoadProgress = Mathf.Lerp(.8f, 1, (Time.unscaledTime - reveal) / .22f);
+                shiftLoadProgress = Mathf.Lerp(.75f, 1, (Time.unscaledTime - reveal) / .24f);
                 yield return null;
             }
             shiftLoadProgress = -1;

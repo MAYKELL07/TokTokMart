@@ -14,12 +14,15 @@ namespace GokilKisah
         [SerializeField] Text[] slotHints = new Text[PackCount];
         [SerializeField] Image[] placed = new Image[PackCount], packArtwork = new Image[PackCount];
         [SerializeField] Button cancelButton;
+        [SerializeField] Image crateRow;
         [SerializeField] Text counter, instruction;
+        CanvasGroup visibility;
+        Sprite openSlotArt, filledSlotArt;
         [SerializeField] Color filledSlot = new Color32(34, 106, 98, 255);
 
         readonly RestockDragItem[] packs = new RestockDragItem[PackCount];
         readonly Color[] emptySlots = new Color[PackCount];
-        RestockDragItem dragging;
+        RestockDragItem dragging, selectedPack;
         Func<int, int, bool> placePack;
         string readyInstruction;
 
@@ -36,11 +39,45 @@ namespace GokilKisah
         void Connect(Func<int, int, bool> place, Action cancel)
         {
             placePack = place;
-            readyInstruction = instruction.text;
+            readyInstruction = "Drag a pack to an empty slot, or tap the pack and then the slot.";
+            visibility = gameObject.AddComponent<CanvasGroup>();
+            openSlotArt = GameArtLibrary.ShiftArtwork("StockSlot");
+            filledSlotArt = GameArtLibrary.ShiftArtwork("StockDone");
+            var rowArt = GameArtLibrary.ShiftArtwork("StockReady");
+            if (crateRow && rowArt)
+            {
+                crateRow.sprite = rowArt;
+                crateRow.type = Image.Type.Simple;
+                crateRow.color = Color.white;
+            }
+            var trayArt = GameArtLibrary.ShiftArtwork("StockTray");
+            var cancelArt = GameArtLibrary.ShiftArtwork("StockCancel");
+            if (cancelArt && cancelButton.image)
+            {
+                cancelButton.image.sprite = cancelArt;
+                cancelButton.image.type = Image.Type.Simple;
+                cancelButton.image.color = Color.white;
+                cancelButton.image.preserveAspect = true;
+                var label = cancelButton.GetComponentInChildren<Text>();
+                if (label) label.enabled = false;
+            }
             cancelButton.onClick.AddListener(() => cancel());
             for (int i = 0; i < PackCount; i++)
             {
+                if (openSlotArt)
+                {
+                    slots[i].sprite = openSlotArt;
+                    slots[i].type = Image.Type.Simple;
+                    slots[i].color = Color.white;
+                }
+                if (trayArt) { trays[i].sprite = trayArt; trays[i].type = Image.Type.Simple; }
                 emptySlots[i] = slots[i].color;
+                var slot = slots[i].gameObject.AddComponent<EventTrigger>();
+                int index = i;
+                var tap = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+                tap.callback.AddListener(_ => PlaceSelected(index));
+                slot.triggers.Add(tap);
+                slots[i].raycastTarget = true;
                 packs[i] = trays[i].gameObject.AddComponent<RestockDragItem>();
                 packs[i].Bind(this, i, trays[i], packArtwork[i]);
             }
@@ -49,11 +86,13 @@ namespace GokilKisah
         public void Open(int shelf, int firstSlot, bool allowDrag)
         {
             gameObject.SetActive(true);
-            dragging = null;
+            dragging = selectedPack = null;
+            visibility.alpha = 0;
             for (int i = 0; i < PackCount; i++)
             {
+                if (openSlotArt) slots[i].sprite = openSlotArt;
                 slots[i].color = emptySlots[i];
-                slotHints[i].gameObject.SetActive(true);
+                slotHints[i].gameObject.SetActive(!openSlotArt);
                 placed[i].gameObject.SetActive(false);
                 var product = ReleaseShopArt.Product(ReleaseShopArt.ShelfProduct(shelf, firstSlot + i));
                 packs[i].ResetPack(product, allowDrag);
@@ -64,7 +103,9 @@ namespace GokilKisah
 
         public void ShowPlacement(int pack, int slot)
         {
-            slots[slot].color = filledSlot;
+            if (filledSlotArt) slots[slot].sprite = filledSlotArt;
+            slots[slot].color = filledSlotArt ? Color.white : filledSlot;
+            if (selectedPack == packs[pack]) selectedPack = null;
             slotHints[slot].gameObject.SetActive(false);
             placed[slot].sprite = packs[pack].Artwork;
             placed[slot].gameObject.SetActive(true);
@@ -75,6 +116,17 @@ namespace GokilKisah
         public void SetProgress(int done) => counter.text = done + " / " + PackCount;
 
         public void Resume() => gameObject.SetActive(true);
+
+        void Update()
+        {
+            visibility.alpha = Mathf.MoveTowards(visibility.alpha, 1, Time.unscaledDeltaTime * 7);
+        }
+
+        void PlaceSelected(int slot)
+        {
+            if (selectedPack && !placePack(selectedPack.Index, slot))
+                instruction.text = "Choose an empty shelf slot.";
+        }
 
         public void Close()
         {
@@ -100,7 +152,11 @@ namespace GokilKisah
                     RectTransformUtility.RectangleContainsScreenPoint(slots[slot].rectTransform, screen, eventCamera) &&
                     placePack(item.Index, slot)) return;
             }
-            instruction.text = "Drop the stock into an empty shelf slot.";
+            selectedPack = item;
+            item.Highlight();
+            for (int i = 0; i < PackCount; i++)
+                if (packs[i] != item && packs[i].isActiveAndEnabled) packs[i].ClearHighlight();
+            instruction.text = "Select an empty shelf slot, or drag the pack to it.";
         }
     }
 
@@ -170,6 +226,9 @@ namespace GokilKisah
             owner.EndDrag(this, eventData.position, eventData.pressEventCamera);
         }
 
+        internal void Highlight() => hitArea.color = new Color(1f,.83f,.41f,1);
+        internal void ClearHighlight() => hitArea.color = trayColor;
+
         internal void ResetDrag()
         {
             pointer = null;
@@ -187,6 +246,7 @@ namespace GokilKisah
 
         void PrepareRestock()
         {
+            if (restockPanel) restockPanel.Close();
             restockFirstSlot = shelfStock[skillTarget];
             usedRestockPacks = 0;
             Array.Fill(restockPackBySlot, -1);

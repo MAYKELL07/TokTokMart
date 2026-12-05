@@ -31618,7 +31618,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GokilKisah.TokMartPrototype
   tuning:
-    moveSpeed: 260
+    moveSpeed: 300
     rayWait: 5
     boDeadline: 18
     nailRange: 165
@@ -31664,13 +31664,13 @@ MonoBehaviour:
   shelfStock: 000000000400000002000000040000000000000003000000
   switchIndex: -1
   canIndex: -1
-  moveAcceleration: 5200
+  moveAcceleration: 6500
   turnAcceleration: 8500
   sprintMultiplier: 1.65
   maxStamina: 100
-  staminaDrain: 20
-  staminaRecovery: 25
-  staminaRecoveryDelay: 0.8
+  staminaDrain: 18
+  staminaRecovery: 30
+  staminaRecoveryDelay: 0.55
   mobileHudScale: 1.25
   defaultTouchScale: 1.25
   shop: {fileID: 1044908802}

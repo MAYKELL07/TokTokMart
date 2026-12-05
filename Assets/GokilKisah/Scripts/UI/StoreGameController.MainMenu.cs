@@ -23,7 +23,12 @@ namespace GokilKisah
             if(MenuSign(new Rect(100,355,440,124),"StartButton",SavedLevel>1?"BACK TO SHIFT "+SavedLevel:"OPEN THE SHOP","Start")){mainMenu=false;selected=false;}
             if(MenuSign(new Rect(100,496,440,108),"SettingsButton","SETTINGS","Settings"))SetSettingsOpen(true);
             if(MenuSign(new Rect(100,623,440,108),"LevelsButton","CHOOSE A LEVEL","Levels"))OpenLevelMap();
-            if(UiButton(new Rect(178,771,284,55),"CLOCK OUT",arcadeCream,23,"Quit")){if(!Application.isEditor)Application.Quit();else Toast("Quit is available in the built demo.");}
+            if(UiButton(new Rect(345,771,193,55),"CLOCK OUT",arcadeCream,21,"Quit")){if(!Application.isEditor)Application.Quit();else Toast("Quit is available in the built demo.");}
+            if (!settingsOpen)
+            {
+                using (RuntimeUiScope("TrainingEntry", "Practice shifts button"))
+                    if (UiButton(new Rect(101,771,230,55),"PRACTICE SHIFTS",arcadeGold,21)) trainingMenu = true;
+            }
             GUI.enabled=true;
             if(!NativeUiReady||editableUI.HasBinding("ArtMenu_0/_4/Image_0"))
                 Portrait(new Rect(730,560,190,284),false);
