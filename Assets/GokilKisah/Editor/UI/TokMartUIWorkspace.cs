@@ -30,7 +30,7 @@ namespace GokilKisah.Editor
             ("DrawSettings0_0", "Audio Settings"),
             ("DrawSettings1_0", "Display Settings"),
             ("DrawSettings2_0", "Gameplay Settings"),
-            ("DrawSettings3_0", "Pitch Tools"),
+            ("DrawSettings3_0", "Boss Practice"),
             ("DrawSettings4_0", "Control Settings"),
             ("DrawSettings5_0", "Credits")
         };

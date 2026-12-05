@@ -10,7 +10,7 @@ namespace GokilKisah
         public void BeginUpgradePreview(string directory){StartCoroutine(CaptureUpgradePreview(directory));}
         IEnumerator CaptureUpgradePreview(string directory)
         {
-            Directory.CreateDirectory(directory);ReturnToMainMenu();showPitchControls=false;showTouchControls=false;
+            Directory.CreateDirectory(directory);ReturnToMainMenu();showTouchControls=false;
             yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"main-menu.png"));
             mainMenu=false;yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"choose-character.png"));
             Choose(false);testing=true;player=playerStart;yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(directory,"store.png"));

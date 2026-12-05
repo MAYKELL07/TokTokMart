@@ -29,6 +29,15 @@ namespace GokilKisah
                 using (RuntimeUiScope("TrainingEntry", "Practice shifts button"))
                     if (UiButton(new Rect(101,771,230,55),"PRACTICE SHIFTS",arcadeGold,21)) trainingMenu = true;
             }
+            if (!settingsOpen)
+            {
+                using (RuntimeUiScope("BossPracticeEntry", "Boss practice entry"))
+                    if (UiButton(new Rect(1190, 771, 310, 55), "BOSS PRACTICE", arcadeGold, 23))
+                    {
+                        settingsTab = 3;
+                        SetSettingsOpen(true);
+                    }
+            }
             GUI.enabled=true;
             if(!NativeUiReady||editableUI.HasBinding("ArtMenu_0/_4/Image_0"))
                 Portrait(new Rect(730,560,190,284),false);

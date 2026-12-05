@@ -82,7 +82,13 @@ namespace GokilKisah
                     artwork.flipX=mirrorWalk;return;
                 }
                 if(displayedSkin!=skin||displayedDirection!=direction||displayedFrame!=frame||!artwork.sprite)
-                {artwork.sprite=SmoothArt.Load(skin+"_"+direction+"_"+frame);displayedSkin=skin;displayedDirection=direction;displayedFrame=frame;}
+                {
+                    artwork.sprite=SmoothArt.Load(skin+"_"+direction+"_"+frame);
+                    artwork.flipX=false;
+                    displayedSkin=skin;
+                    displayedDirection=direction;
+                    displayedFrame=frame;
+                }
                 return;
             }
             if(!animate||!atlas||!artwork)return;
@@ -90,6 +96,14 @@ namespace GokilKisah
             int pose=moving?Mathf.Min(2,(int)(CyclePhase*3)):0;
             artwork.sprite=AtlasSprite(atlas,column,row+pose);
         }
+        internal void OverrideEncounterPose(Sprite pose, bool flip)
+        {
+            if (!artwork || !pose) return;
+            artwork.sprite = pose;
+            artwork.flipX = flip;
+            displayedDirection = -1;
+        }
+
         public bool WasMovedInScene()=>Vector2.Distance(ShopLayout.ToGame(transform.position),LastGamePosition)>.05f;
     }
 }

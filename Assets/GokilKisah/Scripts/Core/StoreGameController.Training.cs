@@ -166,15 +166,15 @@ namespace GokilKisah
                 Panel(rect, arcadeNavy, true);
                 Text(new Rect(488, 31, 624, 46), TrainingInstruction(), 22, arcadeCream,
                     FontStyle.Bold, TextAnchor.MiddleCenter);
-                DrawPracticeDirection();
+                DrawDestinationDirection(PracticeTarget, PracticeDestination);
                 if (UiButton(new Rect(1400, 24, 174, 54), "PAUSE", arcadeCream, 20))
                     SetSettingsOpen(true);
             }
         }
 
-        void DrawPracticeDirection()
+        void DrawDestinationDirection(Vector2 target, string destination)
         {
-            Vector3 screen = shop.worldCamera.WorldToScreenPoint(ShopLayout.ToWorld(PracticeTarget));
+            Vector3 screen = shop.worldCamera.WorldToScreenPoint(ShopLayout.ToWorld(target));
             Vector3 point = interfaceCanvasMatrix.inverse.MultiplyPoint3x4(new Vector3(screen.x, Screen.height - screen.y));
             var safeArea = new Rect(115, 132, 1370, 595);
             if (safeArea.Contains(point)) return;
@@ -188,7 +188,7 @@ namespace GokilKisah
             using (NativeUiScope("Direction", "Off-screen destination"))
             {
                 Panel(badge, arcadeNavy);
-                ArcadeText(badge, PracticeDestination + "  " + arrow, 21, arcadeGold, TextAnchor.MiddleCenter);
+                ArcadeText(badge, destination + "  " + arrow, 21, arcadeGold, TextAnchor.MiddleCenter);
             }
         }
 
@@ -212,7 +212,13 @@ namespace GokilKisah
                     }
                     ArtImage(new Rect(row.x + 29, row.y + 12, 48, 48), PracticeIcons[i], "Icon" + i);
                 }
-                if (UiButton(new Rect(610, 641, 380, 61), "BACK TO MENU", arcadeCream, 22))
+                if (UiButton(new Rect(471, 641, 312, 61), "BOSS PRACTICE", arcadeGold, 22))
+                {
+                    trainingMenu = false;
+                    settingsTab = 3;
+                    SetSettingsOpen(true);
+                }
+                if (UiButton(new Rect(815, 641, 312, 61), "BACK TO MENU", arcadeCream, 22))
                     trainingMenu = false;
             }
         }

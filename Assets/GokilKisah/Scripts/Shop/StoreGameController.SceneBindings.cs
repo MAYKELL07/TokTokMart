@@ -48,7 +48,7 @@ namespace GokilKisah
             if(runtimeObjects){foreach(Transform child in runtimeObjects)if(child.GetComponent<CharacterSpriteAnimator>()||child.GetComponent<SpillHazard>()){child.gameObject.SetActive(false);Destroy(child.gameObject);}}
             shopperViews.Clear();goblinViews.Clear();idolViews.Clear();spillViews.Clear();
             RefreshSceneGeometry();
-            if(!releaseArtApplied){ReleaseShopArt.Apply(shop,sceneShelves);releaseArtApplied=true;}
+            if(!releaseArtApplied){ReleaseShopArt.Apply(shop,sceneShelves);InitializeEncounterPoses();releaseArtApplied=true;}
         }
         void RefreshSceneGeometry()
         {
@@ -86,7 +86,7 @@ namespace GokilKisah
                 shelves.Add(new Rect(b.min.x*100,-b.max.y*100-28,b.size.x*100,b.size.y*100+28));
             }
             if(shelfStock.Length!=sceneShelves.Length)Array.Resize(ref shelfStock,sceneShelves.Length);
-            supply=shop.stockroom.InteractionPosition;checkout=shop.register.InteractionPosition;phone=shop.wallPhone.InteractionPosition;nailGun=shop.nailGun.Position;
+            supply=shop.stockroom.InteractionPosition;checkout=shop.register.InteractionPosition;phone=shop.wallPhone.InteractionPosition;nailGun=shop.nailGun.InteractionPosition;
             switches=Positions(shop.switchLocations);cans=Positions(shop.canLocations);
             if(shop.breakerApproach)lightSwitch=ShopLayout.ToGame(shop.breakerApproach.position);
             else if(switchIndex>=0&&switchIndex<switches.Length)lightSwitch=switches[switchIndex];

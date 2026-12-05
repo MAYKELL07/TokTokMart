@@ -83,7 +83,7 @@ namespace GokilKisah.Editor
         {
             if(EditorApplication.isPlaying)throw new System.InvalidOperationException("Stop Play Mode before upgrading.");
             var layout=Object.FindFirstObjectByType<ShopLayout>();
-            if(!layout)throw new System.InvalidOperationException("Open the existing pitch scene before upgrading.");
+            if(!layout)throw new System.InvalidOperationException("Open MainShop before running the layout migration.");
             var controller=Object.FindFirstObjectByType<StoreGameController>();
             if(controller){controller.name="Store Game Controller";controller.shop=layout;EditorUtility.SetDirty(controller);}
             if(layout.schemaVersion==2)

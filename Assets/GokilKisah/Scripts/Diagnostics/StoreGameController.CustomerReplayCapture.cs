@@ -8,8 +8,8 @@ namespace GokilKisah
     public sealed partial class StoreGameController
     {
         public void StartCustomerReplay()
-        {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=StartCoroutine(CustomerPitchDemo());}
-        IEnumerator CustomerPitchDemo()
+        {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=StartCoroutine(CustomerJourneyReplay());}
+        IEnumerator CustomerJourneyReplay()
         {
             replay=true;Choose(false);ResetRun(Encounter.Store);
             SetStep("01 / SHOPPERS ENTER","Customers arrive through the door and choose a stocked shelf.");
@@ -30,7 +30,7 @@ namespace GokilKisah
         public void BeginCustomerCapture(string directory){StartCoroutine(CaptureCustomerJourney(directory));}
         IEnumerator CaptureCustomerJourney(string directory)
         {
-            Directory.CreateDirectory(directory);showPitchControls=false;settingsOpen=false;autoPaused=false;Time.timeScale=1;
+            Directory.CreateDirectory(directory);settingsOpen=false;autoPaused=false;Time.timeScale=1;
             recordingSounds=true;recordingFrame=0;captureSounds.Clear();Time.captureFramerate=30;
             StartCustomerReplay();int frame=0;var timeline=new List<string>();
             do

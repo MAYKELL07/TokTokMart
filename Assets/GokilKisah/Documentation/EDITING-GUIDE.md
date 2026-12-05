@@ -42,7 +42,7 @@ Edit **Walkable floor area** to change the allowed shop bounds. Ensure door, she
 
 **Gameplay Camera** follows the player. **Overview Camera** is the alternate scene camera. Use the camera references on **ShopLayout** to select the active view.
 
-Save the scene normally. Opening it and building the prototype preserve your edits. Setup is a one-time migration and does not reconstruct the shop on every open.
+Save the scene normally. Opening it and building the game preserve your edits. Setup is a one-time migration and does not reconstruct the shop on every open.
 
 Edit-mode changes persist when you enter Play. Unity's normal rule still applies: changes made only during Play mode are reverted when you stop.
 
@@ -57,7 +57,7 @@ The [UI editing guide](../../../UI-ADJUSTMENTS.md) covers the scene Canvas, game
 - CharacterSpriteAnimator and FootDepthSorter: walking poses and front/behind layering.
 - ShopLayout: camera, route, station, template and encounter references.
 - StoreGameController.Interface and StoreGameController.WorldUI: HUD, settings and world information.
-- PitchEditorTools, ShopSceneBuilder and ArtistAssetImporter: editor tools.
+- PlaytestEditorTools, ShopSceneBuilder and ArtistAssetImporter: editor tools.
 - Scripts/Diagnostics: runtime checks and capture tools.
 
 All script file renames preserve their Unity metadata IDs, so saved scene references remain connected.

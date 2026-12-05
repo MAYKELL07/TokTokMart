@@ -57,21 +57,9 @@ namespace GokilKisah
             new("Sold Out Sunday", "Low starting stock and a strong early rush call for back-to-back crate runs.", ArrivalPattern.EarlyRush, 5, 2, 2)
         };
 
-        public static ShiftPlan For(int level)
-        {
-            if (level <= Campaign.Length) return Campaign[Mathf.Max(1, level) - 1];
-            var plan = Campaign[1 + (level - Campaign.Length - 1) % (Campaign.Length - 1)];
-            string hint = plan.arrivals switch
-            {
-                ArrivalPattern.Pairs => "Watch for pairs of shoppers and clear the till between arrivals.",
-                ArrivalPattern.EarlyRush => "Be ready for an early rush, then use the lull to finish side jobs.",
-                ArrivalPattern.LateRush => "Set up the shop before the late rush.",
-                ArrivalPattern.Waves => "Use gaps between customer waves to refill shelves and mop spills.",
-                _ => "Balance the register, the shelves, and the wet aisles."
-            };
-            return new ShiftPlan(plan.title + " Encore", hint, plan.arrivals, plan.basketCap,
-                plan.openingSpills, (plan.shelfOffset + level) % 8);
-        }
+        public static int Count => Campaign.Length;
+
+        public static ShiftPlan For(int level) => Campaign[Mathf.Clamp(level, 1, Count) - 1];
 
         public float ArrivalMultiplier(int visitors, float progress)
         {

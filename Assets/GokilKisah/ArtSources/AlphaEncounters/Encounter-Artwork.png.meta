@@ -1,0 +1,2288 @@
+fileFormatVersion: 2
+guid: 0395b9c8afe9bc44287cb505045d4565
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8936940009931044897
+    second: Encounter-Artwork_0
+  - first:
+      213: -3828909105393498148
+    second: Encounter-Artwork_1
+  - first:
+      213: -6020221525984928840
+    second: Encounter-Artwork_2
+  - first:
+      213: -8500138009582702950
+    second: Encounter-Artwork_3
+  - first:
+      213: 4180293826677931022
+    second: Encounter-Artwork_4
+  - first:
+      213: -5134630736912054700
+    second: Encounter-Artwork_5
+  - first:
+      213: 718650221517356807
+    second: Encounter-Artwork_6
+  - first:
+      213: -5175416740130272966
+    second: Encounter-Artwork_7
+  - first:
+      213: 9030409833059730179
+    second: Encounter-Artwork_8
+  - first:
+      213: -4361396439780887016
+    second: Encounter-Artwork_9
+  - first:
+      213: 5140367035984429982
+    second: Encounter-Artwork_10
+  - first:
+      213: -3267571817827038267
+    second: Encounter-Artwork_11
+  - first:
+      213: -7604443469529854142
+    second: Encounter-Artwork_12
+  - first:
+      213: 778736123313716991
+    second: Encounter-Artwork_13
+  - first:
+      213: -1330193575434562481
+    second: Encounter-Artwork_14
+  - first:
+      213: 2600607174947734933
+    second: Encounter-Artwork_15
+  - first:
+      213: -576628630642078855
+    second: Encounter-Artwork_16
+  - first:
+      213: -7237275407608824446
+    second: Encounter-Artwork_17
+  - first:
+      213: 4570071741330941912
+    second: Encounter-Artwork_18
+  - first:
+      213: -2045379226649977329
+    second: Encounter-Artwork_19
+  - first:
+      213: -4846311160845046437
+    second: Encounter-Artwork_20
+  - first:
+      213: -5975689855973971434
+    second: Encounter-Artwork_21
+  - first:
+      213: -2532843962184238321
+    second: Encounter-Artwork_22
+  - first:
+      213: -6951204911916142460
+    second: Encounter-Artwork_23
+  - first:
+      213: -116002846554103420
+    second: Encounter-Artwork_24
+  - first:
+      213: -277398858459468575
+    second: Encounter-Artwork_25
+  - first:
+      213: 6714761183752833404
+    second: Encounter-Artwork_26
+  - first:
+      213: 615027439055729704
+    second: Encounter-Artwork_27
+  - first:
+      213: 4875329303643300701
+    second: Encounter-Artwork_28
+  - first:
+      213: -6929931726311234223
+    second: Encounter-Artwork_29
+  - first:
+      213: -1473528931339485733
+    second: Encounter-Artwork_30
+  - first:
+      213: 8575274152814552296
+    second: Encounter-Artwork_31
+  - first:
+      213: 5949761939001127212
+    second: Encounter-Artwork_32
+  - first:
+      213: -567082966991681849
+    second: Encounter-Artwork_33
+  - first:
+      213: -6626370629610113582
+    second: Encounter-Artwork_34
+  - first:
+      213: 877485018239709217
+    second: Encounter-Artwork_35
+  - first:
+      213: 4710855254522308937
+    second: Encounter-Artwork_36
+  - first:
+      213: -1530108527542999070
+    second: Encounter-Artwork_37
+  - first:
+      213: 6599156086763623803
+    second: Encounter-Artwork_38
+  - first:
+      213: -6514579418984944605
+    second: Encounter-Artwork_39
+  - first:
+      213: 5622489966197419847
+    second: Encounter-Artwork_40
+  - first:
+      213: -8155360263220517279
+    second: Encounter-Artwork_41
+  - first:
+      213: 7223234352155020488
+    second: Encounter-Artwork_42
+  - first:
+      213: 4310010199642235795
+    second: Encounter-Artwork_43
+  - first:
+      213: 2410843528671425630
+    second: Encounter-Artwork_44
+  - first:
+      213: 7030255781841666088
+    second: Encounter-Artwork_45
+  - first:
+      213: 6095770717425899448
+    second: Encounter-Artwork_46
+  - first:
+      213: -4877572899569707762
+    second: Encounter-Artwork_47
+  - first:
+      213: -7361071317873506691
+    second: Encounter-Artwork_48
+  - first:
+      213: -2904742544167928602
+    second: Encounter-Artwork_49
+  - first:
+      213: -7446611228296634405
+    second: Encounter-Artwork_50
+  - first:
+      213: 2099537407945285975
+    second: Encounter-Artwork_51
+  - first:
+      213: -7799476299063015606
+    second: Encounter-Artwork_52
+  - first:
+      213: -2166774759936555604
+    second: Encounter-Artwork_53
+  - first:
+      213: 345464732275085360
+    second: Encounter-Artwork_54
+  - first:
+      213: -4035183308920651049
+    second: Encounter-Artwork_55
+  - first:
+      213: 8319121871681027004
+    second: Encounter-Artwork_56
+  - first:
+      213: -5377747894464898264
+    second: Encounter-Artwork_57
+  - first:
+      213: -4838578429984038107
+    second: Encounter-Artwork_58
+  - first:
+      213: 2092606703555720097
+    second: Encounter-Artwork_59
+  - first:
+      213: 20810494108971336
+    second: Encounter-Artwork_60
+  - first:
+      213: -3743246909485603433
+    second: Encounter-Artwork_61
+  - first:
+      213: 7661008840470486895
+    second: Encounter-Artwork_62
+  - first:
+      213: 4094354403562853681
+    second: Encounter-Artwork_63
+  - first:
+      213: 515197839848846551
+    second: Encounter-Artwork_64
+  - first:
+      213: -7613061539160452451
+    second: Encounter-Artwork_65
+  - first:
+      213: 7304029287655883465
+    second: Encounter-Artwork_66
+  - first:
+      213: -8178292062064719854
+    second: Encounter-Artwork_67
+  - first:
+      213: 493896641557027766
+    second: Encounter-Artwork_68
+  - first:
+      213: 3239181317943763353
+    second: Encounter-Artwork_69
+  - first:
+      213: 2221577525718638683
+    second: Encounter-Artwork_70
+  - first:
+      213: -1335628432262686932
+    second: Encounter-Artwork_71
+  - first:
+      213: -2165423858519119210
+    second: Encounter-Artwork_72
+  - first:
+      213: -3244225135341327491
+    second: Encounter-Artwork_73
+  - first:
+      213: 2910935180059651840
+    second: Encounter-Artwork_74
+  - first:
+      213: 8820050134616178131
+    second: Encounter-Artwork_75
+  - first:
+      213: 2057961035520726479
+    second: Encounter-Artwork_76
+  - first:
+      213: -2450852861715949823
+    second: Encounter-Artwork_77
+  - first:
+      213: 3905842488285318678
+    second: Encounter-Artwork_78
+  - first:
+      213: 7450014884890984583
+    second: Encounter-Artwork_79
+  - first:
+      213: 3972363145181839143
+    second: Encounter-Artwork_80
+  - first:
+      213: -3842147146475536788
+    second: Encounter-Artwork_81
+  - first:
+      213: -4071823291660756003
+    second: Encounter-Artwork_82
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Encounter-Artwork_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 937
+        width: 246
+        height: 287
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd78511396c99f380800000000000000
+      internalID: -8936940009931044897
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_1
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 907
+        width: 373
+        height: 341
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd703cf747bfcdac0800000000000000
+      internalID: -3828909105393498148
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 1098
+        width: 38
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bb128a2b60e37ca0800000000000000
+      internalID: -6020221525984928840
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_3
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 1110
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9ee6051481790a80800000000000000
+      internalID: -8500138009582702950
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_4
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 1094
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0c75e35613630a30800000000000000
+      internalID: 4180293826677931022
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_5
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 889
+        width: 280
+        height: 335
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4560e899c802eb8b0800000000000000
+      internalID: -5134630736912054700
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_6
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1096
+        width: 54
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70f3c43a19829f900800000000000000
+      internalID: 718650221517356807
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_7
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 929
+        width: 325
+        height: 294
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a39cce735e93d28b0800000000000000
+      internalID: -5175416740130272966
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_8
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 1062
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30348b3e5e5725d70800000000000000
+      internalID: 9030409833059730179
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_9
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 1063
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 816f432bb053973c0800000000000000
+      internalID: -4361396439780887016
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_10
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 984
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e93cafa9590465740800000000000000
+      internalID: 5140367035984429982
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_11
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 983
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cb87587eb047a2d0800000000000000
+      internalID: -3267571817827038267
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_12
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 989
+        width: 33
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24f422c54f6977690800000000000000
+      internalID: -7604443469529854142
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_13
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 996
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffef0e3d060aeca00800000000000000
+      internalID: 778736123313716991
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_14
+      rect:
+        serializedVersion: 2
+        x: 893
+        y: 951
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4457b5adf33a8de0800000000000000
+      internalID: -1330193575434562481
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_15
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 962
+        width: 20
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 595871f6276371420800000000000000
+      internalID: 2600607174947734933
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_16
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 955
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97b4247c0576ff7f0800000000000000
+      internalID: -576628630642078855
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_17
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 952
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28d3ecb8c58009b90800000000000000
+      internalID: -7237275407608824446
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_18
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 953
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7e41419082c6f30800000000000000
+      internalID: 4570071741330941912
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_19
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 934
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0e90942e6a5d93e0800000000000000
+      internalID: -2045379226649977329
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_20
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 923
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5de1d21da17ebcb0800000000000000
+      internalID: -4846311160845046437
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_21
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 923
+        width: 35
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61a24ce8cb5121da0800000000000000
+      internalID: -5975689855973971434
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_22
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 610
+        width: 277
+        height: 303
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0bf38206d789dcd0800000000000000
+      internalID: -2532843962184238321
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_23
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 628
+        width: 239
+        height: 284
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 480b94036fb588f90800000000000000
+      internalID: -6951204911916142460
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_24
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 811
+        width: 55
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48165329600e36ef0800000000000000
+      internalID: -116002846554103420
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_25
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 510
+        width: 332
+        height: 404
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ecac6c353b762cf0800000000000000
+      internalID: -277398858459468575
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_26
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 634
+        width: 284
+        height: 279
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c794b2568bf9f2d50800000000000000
+      internalID: 6714761183752833404
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_27
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 716
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 824f8008234098800800000000000000
+      internalID: 615027439055729704
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_28
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 610
+        width: 51
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5326bacb26a8a340800000000000000
+      internalID: 4875329303643300701
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_29
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 665
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 155628fafcfe3df90800000000000000
+      internalID: -6929931726311234223
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_30
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 662
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bddbf397e39fc8be0800000000000000
+      internalID: -1473528931339485733
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_31
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 662
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e4a912886e710770800000000000000
+      internalID: 8575274152814552296
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_32
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 644
+        width: 32
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c213d48d5fcc19250800000000000000
+      internalID: 5949761939001127212
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_33
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 650
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6494acb015128f0800000000000000
+      internalID: -567082966991681849
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_34
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 622
+        width: 39
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d5f10835076a04a0800000000000000
+      internalID: -6626370629610113582
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_35
+      rect:
+        serializedVersion: 2
+        x: 1228
+        y: 642
+        width: 15
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 120b7e799f37d2c00800000000000000
+      internalID: 877485018239709217
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_36
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 624
+        width: 35
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 949a51215e1506140800000000000000
+      internalID: 4710855254522308937
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_37
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 258
+        width: 274
+        height: 342
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e7e00ca666f3cae0800000000000000
+      internalID: -1530108527542999070
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_38
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 268
+        width: 321
+        height: 335
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7517e04f79e49b50800000000000000
+      internalID: 6599156086763623803
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_39
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 594
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32ce45eb8809795a0800000000000000
+      internalID: -6514579418984944605
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_40
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 290
+        width: 265
+        height: 312
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74f2564c5d8170e40800000000000000
+      internalID: 5622489966197419847
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_41
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 312
+        width: 311
+        height: 301
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 166a76fac0752de80800000000000000
+      internalID: -8155360263220517279
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_42
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 600
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cc49997f551e3460800000000000000
+      internalID: 7223234352155020488
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_43
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 513
+        width: 26
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3936cffe07b30db30800000000000000
+      internalID: 4310010199642235795
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_44
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 545
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5472878a69057120800000000000000
+      internalID: 2410843528671425630
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_45
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 531
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8200fccb26c709160800000000000000
+      internalID: 7030255781841666088
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_46
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 529
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b71664bb27889450800000000000000
+      internalID: 6095770717425899448
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_47
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 538
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0553135a416f4cb0800000000000000
+      internalID: -4877572899569707762
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_48
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 527
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7645d313a838d990800000000000000
+      internalID: -7361071317873506691
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_49
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 491
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ecf7eacb0840b7d0800000000000000
+      internalID: -2904742544167928602
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_50
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 497
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdf91fcaa8258a890800000000000000
+      internalID: -7446611228296634405
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_51
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 405
+        width: 67
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7512931162e032d10800000000000000
+      internalID: 2099537407945285975
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_52
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 501
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a47454021a1b2c390800000000000000
+      internalID: -7799476299063015606
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_53
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 505
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca503bdf5d11ee1e0800000000000000
+      internalID: -2166774759936555604
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_54
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 489
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0309ea9f7565bc400800000000000000
+      internalID: 345464732275085360
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_55
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 489
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d2033ce8262008c0800000000000000
+      internalID: -4035183308920651049
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_56
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 425
+        width: 62
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbbfab40445737370800000000000000
+      internalID: 8319121871681027004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_57
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 452
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82b90d258c66e55b0800000000000000
+      internalID: -5377747894464898264
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_58
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 445
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5232fe6cd8ae9dcb0800000000000000
+      internalID: -4838578429984038107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_59
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 449
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a33a04b5be6a0d10800000000000000
+      internalID: 2092606703555720097
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_60
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 395
+        width: 24
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84137fcb80fe94000800000000000000
+      internalID: 20810494108971336
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_61
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 435
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7952885b4c05d0cc0800000000000000
+      internalID: -3743246909485603433
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_62
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 425
+        width: 11
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6fde5d53fe515a60800000000000000
+      internalID: 7661008840470486895
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_63
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 353
+        width: 45
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1359be023a112d830800000000000000
+      internalID: 4094354403562853681
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_64
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 373
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d43d39a4b9562700800000000000000
+      internalID: 515197839848846551
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_65
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 351
+        width: 22
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d921729add8f85690800000000000000
+      internalID: -7613061539160452451
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_66
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 326
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c247cf40ff1d5560800000000000000
+      internalID: 7304029287655883465
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_67
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 236
+        width: 54
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2184c3333bed08e80800000000000000
+      internalID: -8178292062064719854
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_68
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 304
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bbd3c3f06caad600800000000000000
+      internalID: 493896641557027766
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_69
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 278
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 991ae1b2f32e3fc20800000000000000
+      internalID: 3239181317943763353
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_70
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 0
+        width: 322
+        height: 291
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b50637d3df0a4de10800000000000000
+      internalID: 2221577525718638683
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_71
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 19
+        width: 311
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c27121f6405e67de0800000000000000
+      internalID: -1335628432262686932
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_72
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 19
+        width: 279
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69aefcc397ed2f1e0800000000000000
+      internalID: -2165423858519119210
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_73
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 33
+        width: 271
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7b26949d623af2d0800000000000000
+      internalID: -3244225135341327491
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_74
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 224
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00fa4ab9f18b56820800000000000000
+      internalID: 2910935180059651840
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_75
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 212
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ddfee6eddc176a70800000000000000
+      internalID: 8820050134616178131
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_76
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 208
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc5dec388a85f8c10800000000000000
+      internalID: 2057961035520726479
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_77
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 152
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 107dba4be42dcfdd0800000000000000
+      internalID: -2450852861715949823
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_78
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 103
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61ecfde8c07543630800000000000000
+      internalID: 3905842488285318678
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_79
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 99
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 780cc41e015c36760800000000000000
+      internalID: 7450014884890984583
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_80
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 43
+        width: 35
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72fba6beb3ba02730800000000000000
+      internalID: 3972363145181839143
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_81
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 79
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6e7b8fd683fdaac0800000000000000
+      internalID: -3842147146475536788
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Encounter-Artwork_82
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 81
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb16682a4afd77c0800000000000000
+      internalID: -4071823291660756003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Encounter-Artwork_0: -8936940009931044897
+      Encounter-Artwork_1: -3828909105393498148
+      Encounter-Artwork_10: 5140367035984429982
+      Encounter-Artwork_11: -3267571817827038267
+      Encounter-Artwork_12: -7604443469529854142
+      Encounter-Artwork_13: 778736123313716991
+      Encounter-Artwork_14: -1330193575434562481
+      Encounter-Artwork_15: 2600607174947734933
+      Encounter-Artwork_16: -576628630642078855
+      Encounter-Artwork_17: -7237275407608824446
+      Encounter-Artwork_18: 4570071741330941912
+      Encounter-Artwork_19: -2045379226649977329
+      Encounter-Artwork_2: -6020221525984928840
+      Encounter-Artwork_20: -4846311160845046437
+      Encounter-Artwork_21: -5975689855973971434
+      Encounter-Artwork_22: -2532843962184238321
+      Encounter-Artwork_23: -6951204911916142460
+      Encounter-Artwork_24: -116002846554103420
+      Encounter-Artwork_25: -277398858459468575
+      Encounter-Artwork_26: 6714761183752833404
+      Encounter-Artwork_27: 615027439055729704
+      Encounter-Artwork_28: 4875329303643300701
+      Encounter-Artwork_29: -6929931726311234223
+      Encounter-Artwork_3: -8500138009582702950
+      Encounter-Artwork_30: -1473528931339485733
+      Encounter-Artwork_31: 8575274152814552296
+      Encounter-Artwork_32: 5949761939001127212
+      Encounter-Artwork_33: -567082966991681849
+      Encounter-Artwork_34: -6626370629610113582
+      Encounter-Artwork_35: 877485018239709217
+      Encounter-Artwork_36: 4710855254522308937
+      Encounter-Artwork_37: -1530108527542999070
+      Encounter-Artwork_38: 6599156086763623803
+      Encounter-Artwork_39: -6514579418984944605
+      Encounter-Artwork_4: 4180293826677931022
+      Encounter-Artwork_40: 5622489966197419847
+      Encounter-Artwork_41: -8155360263220517279
+      Encounter-Artwork_42: 7223234352155020488
+      Encounter-Artwork_43: 4310010199642235795
+      Encounter-Artwork_44: 2410843528671425630
+      Encounter-Artwork_45: 7030255781841666088
+      Encounter-Artwork_46: 6095770717425899448
+      Encounter-Artwork_47: -4877572899569707762
+      Encounter-Artwork_48: -7361071317873506691
+      Encounter-Artwork_49: -2904742544167928602
+      Encounter-Artwork_5: -5134630736912054700
+      Encounter-Artwork_50: -7446611228296634405
+      Encounter-Artwork_51: 2099537407945285975
+      Encounter-Artwork_52: -7799476299063015606
+      Encounter-Artwork_53: -2166774759936555604
+      Encounter-Artwork_54: 345464732275085360
+      Encounter-Artwork_55: -4035183308920651049
+      Encounter-Artwork_56: 8319121871681027004
+      Encounter-Artwork_57: -5377747894464898264
+      Encounter-Artwork_58: -4838578429984038107
+      Encounter-Artwork_59: 2092606703555720097
+      Encounter-Artwork_6: 718650221517356807
+      Encounter-Artwork_60: 20810494108971336
+      Encounter-Artwork_61: -3743246909485603433
+      Encounter-Artwork_62: 7661008840470486895
+      Encounter-Artwork_63: 4094354403562853681
+      Encounter-Artwork_64: 515197839848846551
+      Encounter-Artwork_65: -7613061539160452451
+      Encounter-Artwork_66: 7304029287655883465
+      Encounter-Artwork_67: -8178292062064719854
+      Encounter-Artwork_68: 493896641557027766
+      Encounter-Artwork_69: 3239181317943763353
+      Encounter-Artwork_7: -5175416740130272966
+      Encounter-Artwork_70: 2221577525718638683
+      Encounter-Artwork_71: -1335628432262686932
+      Encounter-Artwork_72: -2165423858519119210
+      Encounter-Artwork_73: -3244225135341327491
+      Encounter-Artwork_74: 2910935180059651840
+      Encounter-Artwork_75: 8820050134616178131
+      Encounter-Artwork_76: 2057961035520726479
+      Encounter-Artwork_77: -2450852861715949823
+      Encounter-Artwork_78: 3905842488285318678
+      Encounter-Artwork_79: 7450014884890984583
+      Encounter-Artwork_8: 9030409833059730179
+      Encounter-Artwork_80: 3972363145181839143
+      Encounter-Artwork_81: -3842147146475536788
+      Encounter-Artwork_82: -4071823291660756003
+      Encounter-Artwork_9: -4361396439780887016
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -48,7 +48,7 @@ namespace GokilKisah
         {
             // This temporary preview session never writes campaign progress or settings.
             EnsureEditableCanvas();editableUI.authoringBake=true;
-            CanvasBakeComplete=false;testing=true;showPitchControls=false;settingsOpen=false;noticeUntil=0;
+            CanvasBakeComplete=false;testing=true;settingsOpen=false;noticeUntil=0;
             mainMenu=true;yield return new WaitForEndOfFrame();yield return null;
             canvasPreviewLevel=2;yield return new WaitForEndOfFrame();yield return null;canvasPreviewLevel=0;
             levelMapOpen=true;mapSelection=1;mapPage=0;yield return new WaitForEndOfFrame();yield return null;scoreGuideOpen=true;yield return new WaitForEndOfFrame();yield return null;scoreGuideOpen=false;levelMapOpen=false;

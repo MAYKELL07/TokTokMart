@@ -16,7 +16,7 @@ namespace GokilKisah
         public int SpillEvery=>focus==ShiftFocus.Cleanup?2:focus==ShiftFocus.Chaos?3:focus==ShiftFocus.Rush?8:6;
         public ShiftTargets(int shift)
         {
-            int level = Mathf.Clamp(shift, 1, 10000);
+            int level = Mathf.Clamp(shift, 1, ShiftPlan.Count);
             int tasks = level <= 4 ? level + 4 : 8 + Mathf.Min(10, (level - 3) / 2);
             plan = ShiftPlan.For(level);
             focus = level % 5 == 0 ? ShiftFocus.Chaos : level switch

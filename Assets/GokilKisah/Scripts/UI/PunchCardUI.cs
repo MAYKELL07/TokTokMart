@@ -7,7 +7,7 @@ namespace GokilKisah
     public sealed class PunchCardUI : MonoBehaviour
     {
         public const string ResourcePath = "UI/TokMartPunchCardUI";
-        internal const int LastShift = 10000;
+        internal static int LastShift => ShiftPlan.Count;
 
         static readonly Color Navy = new Color32(17, 39, 47, 255);
         static readonly Color Cream = new Color32(255, 245, 213, 255);
@@ -125,9 +125,10 @@ namespace GokilKisah
             for (int i = 0; i < tiles.Length; i++)
             {
                 int level = first + i;
-                bool canPlay = level <= unlocked;
                 var tile = tiles[i];
                 tile.button.gameObject.SetActive(level <= LastShift);
+                if (level > LastShift) continue;
+                bool canPlay = level <= unlocked;
                 tile.background.color = level == selected ? Gold : canPlay ? Cream : (Color)TileMuted;
                 tile.button.interactable = canPlay;
                 tile.title.color = canPlay ? Navy : Muted;

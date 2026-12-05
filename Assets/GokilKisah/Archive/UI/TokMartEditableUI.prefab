@@ -41006,7 +41006,7 @@ GameObject:
   - component: {fileID: 7146253202228064869}
   - component: {fileID: 2585711462240843882}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41053,7 +41053,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -41108,7 +41108,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &1919299968037164974
 GameObject:
   m_ObjectHideFlags: 0
@@ -42900,7 +42900,7 @@ GameObject:
   - component: {fileID: 3517167919006924994}
   - component: {fileID: 4718987322494011773}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42947,7 +42947,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -43002,7 +43002,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &2008956807461322964
 GameObject:
   m_ObjectHideFlags: 0
@@ -61075,7 +61075,7 @@ GameObject:
   - component: {fileID: 6943308545873279086}
   - component: {fileID: 2494424845795071784}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62607,7 +62607,7 @@ GameObject:
   - component: {fileID: 6567691918304152599}
   - component: {fileID: 2502060014124214010}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80894,7 +80894,7 @@ GameObject:
   - component: {fileID: 1471412291811531534}
   - component: {fileID: 2116467794100405179}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80941,7 +80941,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -80996,7 +80996,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &3722248521675954505
 GameObject:
   m_ObjectHideFlags: 0
@@ -83302,7 +83302,7 @@ GameObject:
   - component: {fileID: 6190927516156752622}
   - component: {fileID: 8878328703891864239}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84961,7 +84961,7 @@ GameObject:
   - component: {fileID: 3250047058359228379}
   - component: {fileID: 6392440529494376237}
   m_Layer: 0
-  m_Name: 'Text: Try guided scenarios in Pitch tools.'
+  m_Name: 'Text: Practice any encounter in Boss Practice.'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98921,7 +98921,7 @@ GameObject:
   - component: {fileID: 5162577871340973183}
   - component: {fileID: 6518475094354697847}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102252,7 +102252,7 @@ GameObject:
   - component: {fileID: 4596980043749813998}
   - component: {fileID: 3003665356411659793}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114273,7 +114273,7 @@ GameObject:
   - component: {fileID: 7283310545735924540}
   - component: {fileID: 585812403003018082}
   m_Layer: 0
-  m_Name: 'Text: Try guided scenarios in Pitch tools.'
+  m_Name: 'Text: Practice any encounter in Boss Practice.'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114320,7 +114320,7 @@ MonoBehaviour:
     height: 40
   hasLayout: 1
   hasData: 1
-  originalText: Try guided scenarios in Pitch tools.
+  originalText: Practice any encounter in Boss Practice.
   originalColor: {r: 0.08, g: 0.13, b: 0.19, a: 1}
   originalFontSize: 25
   originalTexture: {fileID: 0}
@@ -114375,7 +114375,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Try guided scenarios in Pitch tools.
+  m_Text: Practice any encounter in Boss Practice.
 --- !u!1 &5286789573299587726
 GameObject:
   m_ObjectHideFlags: 0
@@ -120968,7 +120968,7 @@ GameObject:
   - component: {fileID: 2942139514802884288}
   - component: {fileID: 752834909183569392}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124155,7 +124155,7 @@ GameObject:
   - component: {fileID: 70538503753708457}
   - component: {fileID: 6929365263580037819}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137127,7 +137127,7 @@ GameObject:
   - component: {fileID: 4148747084624504502}
   - component: {fileID: 7209690279727419345}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137174,7 +137174,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -137229,7 +137229,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &6365171120697060449
 GameObject:
   m_ObjectHideFlags: 0
@@ -138414,7 +138414,7 @@ GameObject:
   - component: {fileID: 3010067950309248900}
   - component: {fileID: 3099963507151597880}
   m_Layer: 0
-  m_Name: 'Text: Show pitch controls'
+  m_Name: 'Text: Encounter guides'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -145222,7 +145222,7 @@ GameObject:
   - component: {fileID: 466402746147997292}
   - component: {fileID: 1713700406349898962}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155510,7 +155510,7 @@ GameObject:
   - component: {fileID: 3038262271941766960}
   - component: {fileID: 2393437671437338527}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -158077,7 +158077,7 @@ GameObject:
   - component: {fileID: 1720611672782621304}
   - component: {fileID: 4312807782871384363}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174363,7 +174363,7 @@ GameObject:
   - component: {fileID: 5771654185440122928}
   - component: {fileID: 8617914040031370171}
   m_Layer: 0
-  m_Name: 'ArcadeText: Pitch tools'
+  m_Name: 'ArcadeText: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -177039,7 +177039,7 @@ GameObject:
   - component: {fileID: 8862377645143606084}
   - component: {fileID: 4720776824470070109}
   m_Layer: 0
-  m_Name: Settings - Pitch Tools
+  m_Name: Settings - Boss Practice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179900,7 +179900,7 @@ GameObject:
   - component: {fileID: 6023559125382087030}
   - component: {fileID: 3349469018919228162}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179947,7 +179947,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -180002,7 +180002,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &8373009864256211873
 GameObject:
   m_ObjectHideFlags: 0
@@ -184556,7 +184556,7 @@ GameObject:
   - component: {fileID: 8826697559205835426}
   - component: {fileID: 490049309818545002}
   m_Layer: 0
-  m_Name: 'Text: Keep guided replay controls hidden during normal play.'
+  m_Name: 'Text: Practice the four existing encounters.'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184603,7 +184603,7 @@ MonoBehaviour:
     height: 54
   hasLayout: 1
   hasData: 1
-  originalText: Keep guided replay controls hidden during normal play.
+  originalText: Practice the four existing encounters.
   originalColor: {r: 0.3, g: 0.41, b: 0.39, a: 1}
   originalFontSize: 18
   originalTexture: {fileID: 0}
@@ -184658,7 +184658,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Keep guided replay controls hidden during normal play.
+  m_Text: Practice the four existing encounters.
 --- !u!1 &8582645624040560393
 GameObject:
   m_ObjectHideFlags: 0
@@ -190315,7 +190315,7 @@ GameObject:
   - component: {fileID: 9222451230301090943}
   - component: {fileID: 4222475573587008621}
   m_Layer: 0
-  m_Name: 'UiButton: Pitch tools'
+  m_Name: 'UiButton: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -191077,7 +191077,7 @@ GameObject:
   - component: {fileID: 2678981049412478712}
   - component: {fileID: 4393781103564962619}
   m_Layer: 0
-  m_Name: 'Text: Keep guided replay controls hidden during normal play.'
+  m_Name: 'Text: Practice the four existing encounters.'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -193483,7 +193483,7 @@ GameObject:
   - component: {fileID: 6470164623588951560}
   - component: {fileID: 6205381693858457112}
   m_Layer: 0
-  m_Name: 'Text: Pitch tools'
+  m_Name: 'Text: Boss Practice'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -193530,7 +193530,7 @@ MonoBehaviour:
     height: 52
   hasLayout: 1
   hasData: 1
-  originalText: Pitch tools
+  originalText: Boss Practice
   originalColor: {r: 0.1, g: 0.19, b: 0.23, a: 1}
   originalFontSize: 21
   originalTexture: {fileID: 0}
@@ -193585,7 +193585,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Pitch tools
+  m_Text: Boss Practice
 --- !u!1 &8984175475710978768
 GameObject:
   m_ObjectHideFlags: 0
@@ -197232,7 +197232,7 @@ GameObject:
   - component: {fileID: 6090428742032572454}
   - component: {fileID: 8169033047850886470}
   m_Layer: 0
-  m_Name: 'Text: Show pitch controls'
+  m_Name: 'Text: Encounter guides'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -197279,7 +197279,7 @@ MonoBehaviour:
     height: 32
   hasLayout: 1
   hasData: 1
-  originalText: Show pitch controls
+  originalText: Encounter guides
   originalColor: {r: 0.08, g: 0.13, b: 0.19, a: 1}
   originalFontSize: 23
   originalTexture: {fileID: 0}
@@ -197334,7 +197334,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Show pitch controls
+  m_Text: Encounter guides
 --- !u!1 &9117857597154748284
 GameObject:
   m_ObjectHideFlags: 0

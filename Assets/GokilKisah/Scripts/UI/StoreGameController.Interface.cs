@@ -11,7 +11,7 @@ namespace GokilKisah
         Texture2D roundedPanel, gameOverSpill;
         GUIStyle panelStyle;
         Vector2 playerVelocity;
-        bool settingsOpen, autoPaused, focused=true, showPitchControls, showTouchControls, showNames, pauseOnFocusLoss=true;
+        bool settingsOpen, autoPaused, focused=true, showTouchControls, showNames, pauseOnFocusLoss=true;
         int settingsTab, frameCap=60, resolutionIndex=1;
         internal static bool ReducedMotion { get; private set; }
         float masterVolume=.8f, musicVolume=.35f, effectsVolume=.7f, skillFlash, textScale=1;
@@ -37,7 +37,6 @@ namespace GokilKisah
         {
             LoadControlSettings();
             masterVolume=PlayerPrefs.GetFloat("TokMart.Master",.8f);musicVolume=PlayerPrefs.GetFloat("TokMart.Music",.35f);effectsVolume=PlayerPrefs.GetFloat("TokMart.Effects",.7f);
-            showPitchControls=PlayerPrefs.GetInt("TokMart.Pitch",0)==1;
             showTouchControls=PlayerPrefs.GetInt("TokMart.Touch",UnityEngine.Device.Application.isMobilePlatform?1:0)==1;
             ReducedMotion = PlayerPrefs.GetInt("TokMart.ReducedMotion", 0) == 1;
             showNames=PlayerPrefs.GetInt("TokMart.Names",0)==1;
@@ -131,7 +130,7 @@ namespace GokilKisah
             SaveControlSettings();
             PlayerPrefs.SetInt("TokMart.ReducedMotion", ReducedMotion ? 1 : 0);
             PlayerPrefs.SetFloat("TokMart.Master",masterVolume);PlayerPrefs.SetFloat("TokMart.Music",musicVolume);PlayerPrefs.SetFloat("TokMart.Effects",effectsVolume);
-            PlayerPrefs.SetInt("TokMart.Pitch",showPitchControls?1:0);PlayerPrefs.SetInt("TokMart.Touch",showTouchControls?1:0);PlayerPrefs.SetInt("TokMart.Names",showNames?1:0);
+            PlayerPrefs.SetInt("TokMart.Touch",showTouchControls?1:0);PlayerPrefs.SetInt("TokMart.Names",showNames?1:0);
             PlayerPrefs.SetInt("TokMart.Focus",pauseOnFocusLoss?1:0);PlayerPrefs.SetFloat("TokMart.Text",textScale);PlayerPrefs.SetInt("TokMart.FPS",frameCap);PlayerPrefs.Save();ApplyAudio();
         }
         void SetSettingsOpen(bool open)
@@ -252,6 +251,12 @@ namespace GokilKisah
                 GUI.matrix=Matrix4x4.identity;
                 return;
             }
+            if (bossPractice && (resolved || gameOver) && !settingsOpen)
+            {
+                DrawBossPracticeResults();
+                GUI.matrix = Matrix4x4.identity;
+                return;
+            }
             if(levelResults&&!cleanCaptureMode)
             {
                 if(settingsOpen)DrawSettings();
@@ -274,6 +279,7 @@ namespace GokilKisah
             if (gameplayHud)
             {
                 if (InTraining) DrawPracticeHud();
+                else if (bossPractice) DrawBossPracticeHud();
                 else
                 {
                     DrawNovemberHud();
@@ -281,6 +287,11 @@ namespace GokilKisah
                     {
                         DrawPartnerOrders();
                         DrawShiftEventHud();
+                        if (EncounterDestination(out var destination, out var label))
+                        {
+                            using (RuntimeUiScope("BossDirection", "Boss destination"))
+                                DrawDestinationDirection(destination, label);
+                        }
                     }
                 }
             }
@@ -291,7 +302,8 @@ namespace GokilKisah
             if(!selected&&!settingsOpen)DrawArcadeSelection();
             else if(gameOver&&!settingsOpen)DrawGameOver();
             else if(skillType>=0&&!settingsOpen&&!autoPaused)DrawSkill();
-            if(!settingsOpen&&(shiftBriefOpen||autoPaused))
+            if (!settingsOpen && bossPractice && shiftBriefOpen && !autoPaused) DrawBossPracticeBrief();
+            else if(!settingsOpen&&(shiftBriefOpen||autoPaused))
             {
                 if(InTraining&&!autoPaused)DrawTrainingCard();
                 else DrawShiftBriefing(autoPaused);
@@ -318,6 +330,7 @@ namespace GokilKisah
         {
             if(skillType>=0)return "Time the task";
             string encounterHint=ActiveInteractionLabel();if(encounterHint!=null)return encounterHint;
+            if (bossPractice) return "Move near a station";
             if (DeliveryInReach()) return "Collect delivery crate";
             if(NearestDroppedItem()>=0)return "Pick up fallen stock";
             if(NearestSpill()>=0)return "Mop the spill";
@@ -446,7 +459,7 @@ namespace GokilKisah
             ArcadeText(new Rect(278,133,590,55),"SHOP SETTINGS",38,arcadeNavy, uiKey:"StoreInterface_17909");
             if(Button(new Rect(1187,133,133,46),"Back",surface,17, uiKey:"StoreInterface_17992"))SetSettingsOpen(false);
             Fill(new Rect(278,206,1042,1),new Color(.77f,.82f,.75f), uiKey:"StoreInterface_18080");
-            string[] tabs={"Audio","Display","Gameplay","Pitch tools","Controls","Credits"};
+            string[] tabs={"Audio","Display","Gameplay","Boss Practice","Controls","Credits"};
             for(int i=0;i<tabs.Length;i++)if(Button(new Rect(278,235+i*62,270,52),tabs[i],settingsTab==i?mint:new Color(.86f,.89f,.82f),21, uiKey:"StoreInterface_18276"))settingsTab=i;
             Fill(new Rect(582,235,1,475),new Color(.77f,.82f,.75f), uiKey:"StoreInterface_18398");
             if(settingsTab==0)
@@ -492,17 +505,33 @@ namespace GokilKisah
                 }
                 else
                 {
-                    Text(new Rect(641,646,650,40),"Try guided scenarios in Pitch tools.",22,ink,uiKey:"PracticeHint");
-                    if(Button(new Rect(641,717,690,44),"Restart this encounter",gold,19,uiKey:"StoreInterface_22097")){StopReplay();SetSettingsOpen(false);}
+                    Text(new Rect(641,646,650,40),"Practice any encounter in Boss Practice.",22,ink,uiKey:"PracticeHint");
+                    if(Button(new Rect(641,717,690,44),"Restart this encounter",gold,19,uiKey:"StoreInterface_22097"))
+                    {
+                        if (bossPractice) StartBossPractice(encounter);
+                        else { StopReplay(); SetSettingsOpen(false); }
+                    }
                 }
             }
             else if(settingsTab==3)
             {
-                ToggleRow(236,"Show pitch controls","Keep guided replay controls hidden during normal play.",ref showPitchControls, uiKey:"StoreInterface_22300");
-                Text(new Rect(641,360,650,60),"Guided replays use the same movement, collisions and interactions as the game.",22,new Color(.30f,.41f,.39f), uiKey:"StoreInterface_22433");
-                for(int i=0;i<5;i++)if(Button(new Rect(641+(i%3)*229,466+(i/3)*65,215,51),scenarioTitles[i],new Color(.84f,.88f,.81f),19, uiKey:"StoreInterface_22614")){SetSettingsOpen(false);StartReplay((Encounter)i);}
-                if(Button(new Rect(1099,531,215,51),"Customer journey",new Color(.84f,.88f,.81f),19, uiKey:"StoreInterface_22784")){SetSettingsOpen(false);StartCustomerReplay();}
-                if(replay&&Button(new Rect(641,650,690,52),"Stop replay",gold,21, uiKey:"StoreInterface_22941")){StopReplay();SetSettingsOpen(false);}
+                using (RuntimeUiScope("BossSelection", "Playable boss encounters"))
+                {
+                    ArcadeText(new Rect(641, 234, 690, 52), "BOSS PRACTICE", 37, arcadeNavy);
+                    Text(new Rect(641, 300, 690, 67), campaignActive || InTraining
+                        ? "Return to the main menu before opening boss practice."
+                        : "Practice all four encounters with your current keeper.",
+                        23, arcadeTeal, FontStyle.Bold);
+                    GUI.enabled = !campaignActive && !InTraining;
+                    for (int i = 1; i < scenarioTitles.Length; i++)
+                    {
+                        Encounter boss = (Encounter)i;
+                        var row = new Rect(641, 384 + (i - 1) * 78, 690, 63);
+                        if (UiButton(row, scenarioTitles[i].ToUpperInvariant(), arcadeCream, 26, boss.ToString()))
+                            StartBossPractice(boss);
+                    }
+                    GUI.enabled = true;
+                }
             }
             else if(settingsTab==4)DrawControlSettings();
             else

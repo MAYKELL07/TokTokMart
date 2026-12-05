@@ -37,7 +37,6 @@ namespace GokilKisah
         float skillClock, noticeUntil, pulse, nextMess, nextAttack, customerHit;
         Vector2 touchOrigin, touchMove;
         bool cleanCaptureMode;
-        string captureDirectory;
         Coroutine demoRoutine;
         Font font;
         readonly Color ink = new Color(.08f,.13f,.19f), muted = new Color(.70f,.77f,.79f), mint = new Color(.35f,.91f,.70f), gold = new Color(1,.76f,.30f), red = new Color(1,.34f,.36f);
@@ -56,7 +55,6 @@ namespace GokilKisah
             ResetRun(Encounter.Store);
             foreach(string arg in Environment.GetCommandLineArgs())
             {
-                if(arg.StartsWith("--pitch-output=")) { captureDirectory=arg.Substring(15); StartCoroutine(CaptureAll()); }
                 if(arg.StartsWith("--verify-output=")) BeginVerification(arg.Substring(16));
                 if(arg.StartsWith("--customer-output=")) BeginCustomerCapture(arg.Substring(18));
                 if(arg.StartsWith("--ui-output=")) BeginPresentationCapture(arg.Substring(12));
@@ -88,7 +86,7 @@ namespace GokilKisah
         {
             if(campaignActive){tuning.rayWait=5;tuning.boDeadline=18;tuning.nailHits=3;}
             shiftBriefOpen=false;
-            practiceTask=PracticeTask.None;practiceComplete=false;
+            practiceTask=PracticeTask.None;practiceComplete=bossPractice=false;
             ResetSpillLifecycle();
             campaignActive=false;levelResults=false;bossActive=false;mandatoryBossPending=false;
             ResetStamina();cameraInitialized=false; priceEntry=""; taskCombo=0; skillType=-1; playerVelocity=Vector2.zero; touchMove=Vector2.zero;
@@ -126,7 +124,7 @@ namespace GokilKisah
             UpdatePolish();
             UpdateMobileControls();
             pulse+=Time.deltaTime;
-            if(shiftTransition!=null || mainMenu || !selected || practiceComplete || gameOver || levelResults || settingsOpen || autoPaused || shiftBriefOpen || scoreGuideOpen) return;
+            if(shiftTransition!=null || mainMenu || !selected || practiceComplete || (bossPractice && resolved) || gameOver || levelResults || settingsOpen || autoPaused || shiftBriefOpen || scoreGuideOpen) return;
             float dt=Time.deltaTime; shiftTime+=dt;TickShiftFeedback(dt);
             if(!replay&&!verificationRunning)
             {
@@ -146,7 +144,7 @@ namespace GokilKisah
                 UpdateStamina(dt,(player-before).sqrMagnitude>.0001f);
             }
             if(skillType>=0) skillClock+=dt;
-            if(!testing) { UpdateCustomers(dt); UpdateAI(dt); }
+            if(!testing&&!bossPractice) { UpdateCustomers(dt); UpdateAI(dt); }
             if (campaignActive && !testing && !verificationRunning && !replay) TickShiftEvent();
             UpdateEncounter(dt);
             if(canFlying) { flyingCan=Vector2.MoveTowards(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position),680*dt); if(Vector2.Distance(flyingCan,ShopLayout.ToGame(shop.boCarTarget.position))<8)FinishBoReturn(); }
@@ -199,9 +197,14 @@ namespace GokilKisah
         }
         public void Interact()
         {
-            if(!selected||practiceComplete||gameOver||levelResults||settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||replay && demoRoutine==null)return;
+            if(!selected||practiceComplete||(bossPractice&&resolved)||gameOver||levelResults||settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||replay && demoRoutine==null)return;
             if(skillType>=0) { AttemptSkill();return; }
             if(TryEncounterInteraction())return;
+            if (bossPractice)
+            {
+                Toast(ActiveEncounterObjective());
+                return;
+            }
             if (TryCollectDelivery()) return;
             int droppedIndex=NearestDroppedItem();
             if(droppedIndex>=0){PickUpDroppedItem(droppedIndex);return;}
@@ -265,28 +268,6 @@ namespace GokilKisah
             }
             else yield return PlayActiveBoss(next);
             yield return new WaitForSeconds(2.4f);replay=false;demoRoutine=null;
-        }
-        public void BeginCapture(string directory) {captureDirectory=directory;StartCoroutine(CaptureAll());}
-        [Serializable] class PitchFrame
-        {
-            public int frame,skill,scans,hits,stocked;public string title;public bool crate,gun,called,resolved,flying,kicked;public float canDistance;
-        }
-        IEnumerator CaptureAll()
-        {
-            Directory.CreateDirectory(captureDirectory);showPitchControls=true;settingsOpen=false;Time.timeScale=1;Choose(false);
-            for(int i=0;i<5;i++)
-            {
-                string dir=Path.Combine(captureDirectory,"frames_"+i);Directory.CreateDirectory(dir);
-                recordingSounds=true;recordingFrame=0;captureSounds.Clear();Time.captureFramerate=30;StartReplay((Encounter)i);int frame=0;var timeline=new List<string>();
-                do {yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(dir,frame.ToString("D5")+".png"));timeline.Add(JsonUtility.ToJson(new PitchFrame{frame=frame,title=stepTitle,skill=skillType,scans=skillScans,hits=nailsHit,stocked=stockActions,crate=carryingCrate,gun=hasGun,called=rayCalled,resolved=resolved,flying=canFlying,kicked=canKicked,canDistance=Vector2.Distance(player,can)}));frame++;recordingFrame=frame;} while(replay||frame<2);
-                File.WriteAllLines(Path.Combine(dir,"timeline.jsonl"),timeline);
-                File.WriteAllLines(Path.Combine(dir,"audio.jsonl"),captureSounds.ConvertAll(e=>JsonUtility.ToJson(e)));recordingSounds=false;
-                Time.captureFramerate=0;
-                yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(captureDirectory,"0"+(i+1)+"_"+((Encounter)i)+".png"));
-                yield return new WaitForSeconds(.4f);
-            }
-            File.WriteAllText(Path.Combine(captureDirectory,"capture-complete.txt"),"Five real Unity gameplay replays captured at 30 fps.");
-            ResetRun(Encounter.Store);selected=false;
         }
         Color ActorColor(bool isZack) {return isZack?new Color(.53f,.64f,1):mint;}
         void Fill(Rect r,Color c,string uiKey=""){using(NativeUiScope(uiKey,"Fill")){if(drawingWorldOverlay){r=ClipWorldOverlay(r);if(r.width<=0||r.height<=0)return;}GUI.color=c;EditableTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;}}

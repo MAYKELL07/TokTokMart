@@ -7,17 +7,17 @@ The supporting non-pixel assets are downloaded from Kenney. All packs below are 
 
 | Pack | Used for | Source |
 |---|---|---|
-| Toon Characters | Sam, Zack, shoppers and encounter stand-ins; supplied HD idle, back, side and walk poses | https://kenney.nl/assets/toon-characters |
+| Toon Characters | Supporting character artwork and historical pose sources | https://kenney.nl/assets/toon-characters |
 | Mini Market 1.0 | Shelving, checkout, baskets, stockroom displays and walls; original FBX models baked into 512px sprites | https://kenney.nl/assets/mini-market |
 | Prototype Textures | Seamless shop, storage and street floor grids | https://kenney.nl/assets/prototype-textures |
 | Game Icons | Phone, power switch and counter-can markers | https://kenney.nl/assets/game-icons |
 | Splat Pack | Blue-tinted water spill effect | https://kenney.nl/assets/splat-pack |
-| Blaster Kit 2.1 | Non-pixel weapon stand-in for the nail-gun encounter | https://kenney.nl/assets/blaster-kit |
-| Racing Pack | Bo's car and light-fixture graphic | https://kenney.nl/assets/racing-pack |
+| Blaster Kit 2.1 | Historical equipment artwork | https://kenney.nl/assets/blaster-kit |
+| Racing Pack | Light-fixture and supporting street graphics | https://kenney.nl/assets/racing-pack |
 
-Mini Market's included credits also name Fleur Keijsers and Guus Vermeulen. Kenney is the creator/distributor of the packs. These are temporary casting assets for the named GDD characters, not official character designs.
+Mini Market's included credits also name Fleur Keijsers and Guus Vermeulen. Kenney is the creator/distributor of the packs.
 
-Adaptations: HD character poses are padded to a consistent canvas and mirrored for left-facing movement. 3D market and blaster models are rendered with an orthographic camera and a palette shader. White splat artwork is tinted blue in Unity. A white barrier graphic is reused as a simple fluorescent fixture. No generative image tool was used. See ThirdParty/KenneyToonCharacters/sprite-sources.json and Verification/art-source-audit.txt for exact mappings.
+Adaptations: HD character poses are padded to a consistent canvas and mirrored for left-facing movement. 3D market and blaster models are rendered with an orthographic camera and a palette shader. White splat artwork is tinted blue in Unity. A white barrier graphic is reused as a simple fluorescent fixture.  See ThirdParty/KenneyToonCharacters/sprite-sources.json and Verification/art-source-audit.txt for exact mappings.
 
 Current runtime resources are in Resources/OnlineArt. Previous pixel sheets and the prior custom vector artwork remain as legacy references; they are superseded in the playable scene.
 
@@ -39,3 +39,8 @@ Cat, TokTok girl, Zomboy and Zomgirl (pocong) customers, their idle and walk she
 - Other Center, Chris Murphy (zesona), CC0. https://opengameart.org/content/other-center
 - Kenney Casino Audio, CC0. The original `chip-lay-2.ogg` and `card-place-2.ogg` play as till and punch-card feedback. https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
 - The supplied December task controls, puddle variations, mop, and breaker appear in the playable shop. Those assets retain their original ownership.
+
+
+## Alpha encounter artwork
+
+Uncle Ray, Miss Salmah, the three K-Kung idols, Bo’s car, and the nailer use original TokTokMart alpha artwork generated with the built-in ImageGen tool. The source atlas and the cropped gameplay poses are included in the project. The supplied Toyol drawings remain the artwork for the goblin encounter.

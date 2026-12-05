@@ -1,6 +1,6 @@
 # October 12 upgrade
 
-The active TokMartPitch scene now contains a floor 65% wider and 80% deeper, nine shelves in three aisles, smooth vector-style artwork and a closer camera.
+The active MainShop scene now contains a floor 65% wider and 80% deeper, nine shelves in three aisles, smooth vector-style artwork and a closer camera.
 
 The camera is stationary inside its center dead zone (48% width / 44% height), eases when the player crosses that boundary, and clamps to the floor. Tune Gameplay Zoom, Dead Zone Width/Height and Follow Speed on Store Game Controller.
 

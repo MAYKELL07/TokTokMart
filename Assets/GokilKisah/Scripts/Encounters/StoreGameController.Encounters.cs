@@ -47,7 +47,7 @@ namespace GokilKisah
             if(!ActiveFight)return false;
             if(encounter==Encounter.Goblins)return !rayCalled&&StationInReach(shop.wallPhone)||NearestGoblin()>=0;
             if(encounter==Encounter.KKung)return Vector2.Distance(player,lightSwitch)<70&&(!shop.breakerApproach||StaticSegmentClear(player,lightSwitch));
-            if(encounter==Encounter.Salmah)return !hasGun?Vector2.Distance(player,nailGun)<70:Vector2.Distance(player,salmah)<=tuning.nailRange;
+            if(encounter==Encounter.Salmah)return !hasGun?StationInReach(shop.nailGun):Vector2.Distance(player,salmah)<=tuning.nailRange;
             return encounter==Encounter.Bo&&!canKicked&&Vector2.Distance(player,can)<70;
         }
         bool TryEncounterInteraction()

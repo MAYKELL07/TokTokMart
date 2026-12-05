@@ -16,7 +16,7 @@ namespace GokilKisah
             float endTime=Time.time+140;
             if(next==Encounter.Goblins)
             {
-                yield return MoveNearBossPoint(phone,65);Interact();
+                yield return Go(phone);Interact();
                 while(!resolved&&!gameOver&&Time.time<endTime)
                 {
                     int target=-1;float best=float.MaxValue;
@@ -36,7 +36,7 @@ namespace GokilKisah
             }
             else if(next==Encounter.Salmah)
             {
-                yield return MoveNearBossPoint(nailGun,60);Interact();
+                yield return Go(nailGun);Interact();
                 while(!resolved&&!gameOver&&Time.time<endTime)
                 {
                     if(salmahWindup>0||salmahDash>0||salmahRecovery>0||salmahStun>0)

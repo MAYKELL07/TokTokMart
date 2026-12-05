@@ -1,6 +1,6 @@
 # Gameplay and presentation update
 
-Open **Gokil Kisah > Open Pitch Prototype** in Unity, press Play and choose Sam or Zack. The standalone Windows game is in `TokMartPrototype/TokMart.exe`.
+Open **MainShop.unity** in Unity, press Play and choose Sam or Zack.
 
 Move with WASD or arrows. Press E to interact, Space to time a task and Escape to cancel a task or open Settings.
 
@@ -11,15 +11,15 @@ Move with WASD or arrows. Press E to interact, Space to time a task and Escape t
 - The shop occupies a larger, uncluttered game view. A compact status bar, contextual interaction prompt and current objective replace the presentation dashboard. Lato regular and bold provide readable text.
 - A human-composed, looping shop theme and fourteen artist-made sound effects cover movement, buttons, pickups, stocking, checkout scans, cleaning, failed timing, calls, switches, shots, kicks and impacts.
 - Settings pauses the shift and blocks interactions with the game underneath it. Independent master/music/effects volumes, resolution presets, window/fullscreen mode, 30/60/120 fps, larger text, touch controls, name tags and focus-loss pause are available.
-- **Settings > Pitch tools > Show pitch controls** reveals the replay button. It is hidden by default. Guided replays can also be started directly from that settings page and stopped safely.
+- **Boss Practice** opens the playable encounters from the main menu.
 - Settings preferences save locally. Encounter selection and restart live under Gameplay; artist and license credits are included in the game.
 
-## Pitch media
+## Historical gameplay captures
 
 The refreshed MP4s use actual Unity gameplay frames at **1920 × 1080, 30 fps**. Their audio mixes the same original music and sound clips at the timestamps logged by the game's sound events. GIFs are silent. The PDF and PNG storyboards explain each mechanic in four steps.
 
-`Polish_Preview/` contains real screenshots of selection, audio/display/pitch settings, the timing task and both sides of shelf layering.
+`Polish_Preview/` contains real screenshots of selection, audio and display settings, the timing task and both sides of shelf layering.
 
-This remains a desktop pitch prototype with temporary artist-made character casting. It is not a completed mobile release or a guarantee that every possible bug has been eliminated. The supplied GDD's encounter counters remain unchanged.
+This note records an earlier desktop update. The supplied GDD's encounter counters remain unchanged.
 
 Customers now take one to three real stocked items while browsing, queue at the register, pay and leave. Payment does not remove items a second time. Customer mishaps and Miss Salmah can cause spills. See CUSTOMER-UPDATE.md for the full behaviour and editable scene details.
