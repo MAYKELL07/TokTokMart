@@ -44,13 +44,13 @@ namespace GokilKisah
             {
                 var t=new ShiftTargets(1);
                 ShiftScore Score(float time=0,float mess=0,int errors=0,int lost=0,bool win=true,int extra=0)=>new ShiftScore(t,t.serve+extra,t.stock+extra,t.clean+extra,false,false,errors,0,lost,time,mess,win);
-                var perfect=Score();check(perfect.total==perfect.maximum&&perfect.stars==3&&perfect.maximum==1050,"Perfect score is reachable and totals exactly 1050 on shift one");
-                check(Score(t.duration*.7f,15).total==1050,"Full bonus includes the exact 70% time and 15% chaos boundaries ("+Score(t.duration*.7f,15).total+" pts)");
+                var perfect=Score();check(perfect.total==perfect.maximum&&perfect.stars==3&&perfect.maximum==800,"Perfect score is reachable and totals exactly 800 on the checkout tutorial");
+                check(Score(t.duration*.7f,15).total==perfect.maximum,"Full bonus includes the exact 70% time and 15% chaos boundaries ("+Score(t.duration*.7f,15).total+" pts)");
                 check(Score(t.duration*.7f+.01f,15).speed==100&&Score(t.duration*.85f+.01f).speed==0,"Speed bonus switches only at the advertised boundaries");
                 check(Score(mess:15.01f).control==50&&Score(mess:40.01f).control==0,"Chaos bands match the scoring guide");
                 check(Score(errors:2).total==perfect.threeStars&&Score(errors:2).stars==3&&Score(errors:3).stars==2,"Three stars begins exactly at the displayed threshold");
                 check(Score(errors:8).stars==2&&Score(errors:9,lost:1,mess:100,time:t.duration).stars==1,"Two stars begins at objectives +300; completion still earns one star");
-                check(Score(win:false).stars==0&&Score(win:false).total==550,"An incomplete shift earns zero stars and no completion bonuses");
+                check(Score(win:false).stars==0&&Score(win:false).total==ShiftScore.Base(t,false),"An incomplete shift earns zero stars and no completion bonuses");
                 check(Score(extra:50).total==perfect.total,"Repeating tasks and extra customers cannot farm rating points");
                 BeginCampaignLevel(1,false);shiftBriefOpen=false;skillType=2;skillTarget=0;PrepareTask(2);skillClock=0;taskLastAttempt=-1;
                 check(!AttemptSkill()&&timingMistakes==1&&Rating(false).accuracy==175&&taskFeedbackFailed&&taskFeedback.Contains("Try again!"),"A timing miss deducts 25 accuracy points and keeps retry feedback short");

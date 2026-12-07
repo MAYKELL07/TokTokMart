@@ -32,7 +32,7 @@ namespace GokilKisah
                 Text(new Rect(420, 370, 760, 91), scenarioDescriptions[(int)encounter], 27,
                     arcadeTeal, FontStyle.Bold, TextAnchor.MiddleCenter);
                 if (UiButton(new Rect(442, 519, 374, 70), "START ENCOUNTER", arcadeGold, 25, "StartEncounter")) StartBriefedShift();
-                if (UiButton(new Rect(838, 519, 310, 70), "BOSS SELECT", arcadeCream, 23)) BackToBossPractice();
+                if (UiButton(new Rect(838, 519, 310, 70), "MAIN MENU", arcadeCream, 23)) ReturnToMainMenu();
             }
         }
 
@@ -59,15 +59,9 @@ namespace GokilKisah
                 Text(new Rect(417, 390, 766, 64), scenarioTitles[(int)encounter] + "  /  " + ClockText(shiftTime),
                     27, arcadeNavy, FontStyle.Bold, TextAnchor.MiddleCenter);
                 if (UiButton(new Rect(447, 522, 352, 71), "PLAY AGAIN", arcadeGold, 25, "RetryEncounter")) StartBossPractice(encounter);
-                if (UiButton(new Rect(821, 522, 334, 71), "BOSS SELECT", arcadeCream, 23)) BackToBossPractice();
+                if (UiButton(new Rect(821, 522, 334, 71), "MAIN MENU", arcadeCream, 23)) ReturnToMainMenu();
             }
         }
 
-        void BackToBossPractice()
-        {
-            ReturnToMainMenu();
-            settingsTab = 3;
-            SetSettingsOpen(true);
-        }
     }
 }

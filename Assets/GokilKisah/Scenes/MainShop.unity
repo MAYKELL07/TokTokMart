@@ -72504,7 +72504,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -99.99999, y: 355}
+  m_AnchoredPosition: {x: -100, y: 363}
   m_SizeDelta: {x: 1600, y: 900}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &333787213872299049
@@ -83633,10 +83633,10 @@ MonoBehaviour:
   kind: Button
   originalRect:
     serializedVersion: 2
-    x: 99.99999
-    y: 355
+    x: 100
+    y: 363
     width: 440
-    height: 124
+    height: 108
   hasLayout: 1
   hasData: 0
   originalText: 
@@ -205151,7 +205151,7 @@ RectTransform:
   m_GameObject: {fileID: 7607643263266016035}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.3429891, y: 1.2971001, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6679769016188391715}
@@ -205161,8 +205161,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 347, y: -407.2}
-  m_SizeDelta: {x: 440, y: 124}
+  m_AnchoredPosition: {x: 320, y: -417}
+  m_SizeDelta: {x: 440, y: 108}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6608782504304991005
 MonoBehaviour:
@@ -206621,7 +206621,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -99.99999, y: 355}
+  m_AnchoredPosition: {x: -100, y: 363}
   m_SizeDelta: {x: 1600, y: 900}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &6682236100605706903
@@ -253999,7 +253999,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 440, y: 124}
+  m_SizeDelta: {x: 440, y: 108}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &8879745224556706390
 GameObject:

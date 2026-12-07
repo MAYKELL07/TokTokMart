@@ -14,12 +14,10 @@ namespace GokilKisah
         [SerializeField] Text[] slotHints = new Text[PackCount];
         [SerializeField] Image[] placed = new Image[PackCount], packArtwork = new Image[PackCount];
         [SerializeField] Button cancelButton;
-        [SerializeField] Image crateRow;
         [SerializeField] Text counter, instruction;
         CanvasGroup visibility;
         int activePacks;
         readonly Text[] quantities = new Text[PackCount];
-        Sprite openSlotArt, filledSlotArt;
         [SerializeField] Color filledSlot = new Color32(34, 106, 98, 255);
 
         readonly RestockDragItem[] packs = new RestockDragItem[PackCount];
@@ -41,38 +39,10 @@ namespace GokilKisah
         void Connect(Func<int, int, bool> place, Action cancel)
         {
             placePack = place;
-            readyInstruction = "Drag a pack to an empty slot, or tap the pack and then the slot.";
             visibility = gameObject.AddComponent<CanvasGroup>();
-            openSlotArt = GameArtLibrary.ShiftArtwork("StockSlot");
-            filledSlotArt = GameArtLibrary.ShiftArtwork("StockDone");
-            var rowArt = GameArtLibrary.ShiftArtwork("StockReady");
-            if (crateRow && rowArt)
-            {
-                crateRow.sprite = rowArt;
-                crateRow.type = Image.Type.Simple;
-                crateRow.color = Color.white;
-            }
-            var trayArt = GameArtLibrary.ShiftArtwork("StockTray");
-            var cancelArt = GameArtLibrary.ShiftArtwork("StockCancel");
-            if (cancelArt && cancelButton.image)
-            {
-                cancelButton.image.sprite = cancelArt;
-                cancelButton.image.type = Image.Type.Simple;
-                cancelButton.image.color = Color.white;
-                cancelButton.image.preserveAspect = true;
-                var label = cancelButton.GetComponentInChildren<Text>();
-                if (label) label.enabled = false;
-            }
             cancelButton.onClick.AddListener(() => cancel());
             for (int i = 0; i < PackCount; i++)
             {
-                if (openSlotArt)
-                {
-                    slots[i].sprite = openSlotArt;
-                    slots[i].type = Image.Type.Simple;
-                    slots[i].color = Color.white;
-                }
-                if (trayArt) { trays[i].sprite = trayArt; trays[i].type = Image.Type.Simple; }
                 emptySlots[i] = slots[i].color;
                 var slot = slots[i].gameObject.AddComponent<EventTrigger>();
                 int index = i;
@@ -104,16 +74,14 @@ namespace GokilKisah
             dragging = selectedPack = null;
             visibility.alpha = StoreGameController.ReducedMotion ? 1 : 0;
             activePacks = Mathf.Clamp(vacancies, 1, PackCount);
-            readyInstruction = keyboard ? "Drag a pack, or press 1, 2 or 3 to place it." :
-                "Drag a pack to an empty slot, or tap the pack and then the slot.";
+            readyInstruction = keyboard ? "DRAG IT!\n[1 / 2 / 3]" : "DRAG IT!";
             int productSlot = firstSlot;
             for (int i = 0; i < PackCount; i++)
             {
-                if (openSlotArt) slots[i].sprite = openSlotArt;
                 slots[i].color = emptySlots[i];
                 bool available = i < activePacks;
                 slots[i].gameObject.SetActive(available);
-                slotHints[i].gameObject.SetActive(available && !openSlotArt);
+                slotHints[i].gameObject.SetActive(available && !slots[i].sprite);
                 placed[i].gameObject.SetActive(false);
                 if (!available)
                 {
@@ -132,8 +100,7 @@ namespace GokilKisah
 
         public void ShowPlacement(int pack, int slot)
         {
-            if (filledSlotArt) slots[slot].sprite = filledSlotArt;
-            slots[slot].color = filledSlotArt ? Color.white : filledSlot;
+            slots[slot].color = filledSlot;
             if (selectedPack == packs[pack]) selectedPack = null;
             slotHints[slot].gameObject.SetActive(false);
             placed[slot].sprite = packs[pack].Artwork;
@@ -154,7 +121,7 @@ namespace GokilKisah
         void PlaceSelected(int slot)
         {
             if (selectedPack && !placePack(selectedPack.Index, slot))
-                instruction.text = "Choose an empty shelf slot.";
+                instruction.text = "CHOOSE AN EMPTY SLOT";
         }
 
         public void Close()
@@ -185,7 +152,7 @@ namespace GokilKisah
             item.Highlight();
             for (int i = 0; i < PackCount; i++)
                 if (packs[i] != item && packs[i].isActiveAndEnabled) packs[i].ClearHighlight();
-            instruction.text = "Select an empty shelf slot, or drag the pack to it.";
+            instruction.text = "CHOOSE AN EMPTY SLOT";
         }
     }
 

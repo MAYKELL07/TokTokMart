@@ -8,9 +8,35 @@ namespace GokilKisah
         {using(NativeUiScope(uiKey,"ArtImage: "+name)){var art=GameArtLibrary.UI(name);if(art)EditableTexture(area,art,ScaleMode.ScaleToFit,true);}}
         bool MenuSign(Rect r,string art,string label,string id)
         {using(NativeUiScope(id,"UiButton: "+label)){
-            ArtImage(r,art);Text(new Rect(r.x,r.y,r.width,0),label,1,Color.clear);
+            if (art == null) DrawStartSign(r);
+            else ArtImage(r,art);
+            Text(new Rect(r.x,r.y,r.width,0),label,1,Color.clear);
             bool clicked=InterfaceButton(r);if(clicked)PlaySound("Click",.55f);return clicked;
         }}
+        void DrawStartSign(Rect area)
+        {
+            using (NativeUiScope("", "Start artwork"))
+            using (RuntimeUiScope("SignFace", "Start sign face"))
+            {
+                // The roadside signs share a 441 x 128 plate and a square edge.
+                float width = area.height * 441f / 128f;
+                var face = new Rect(area.center.x - width / 2, area.y, width, area.height);
+                Fill(new Rect(face.x, face.y + 4, face.width, face.height), new Color32(102, 102, 102, 255), "Shadow");
+                Fill(face, new Color32(204, 204, 204, 255), "Border");
+                Fill(new Rect(face.x + 9, face.y + 9, face.width - 18, face.height - 18),
+                    new Color32(0, 146, 69, 255), "Green");
+                var style = startSignStyle ??= new GUIStyle
+                {
+                    font = Resources.Load<Font>("Fonts/Lato-Bold") ?? boldFont,
+                    fontSize = 64,
+                    alignment = TextAnchor.MiddleCenter,
+                    normal = { textColor = new Color32(204, 204, 204, 255) }
+                };
+                EditableLabel(face, "START", style);
+            }
+        }
+        GUIStyle startSignStyle;
+
         void DrawNovemberMenu()
         {using(NativeUiScope("ArtMenu","Main menu")){
             if(levelMapOpen)return;
@@ -20,24 +46,10 @@ namespace GokilKisah
             ArcadeText(new Rect(65,289,515,42),"A LITTLE SHOP. A LOT OF CHAOS.",21,arcadeCream,TextAnchor.MiddleCenter);
             ArtImage(new Rect(294,377,45,440),"MenuPole");
             GUI.enabled=!settingsOpen;
-            if(MenuSign(new Rect(100,355,440,124),"StartButton",SavedLevel>1?"BACK TO SHIFT "+SavedLevel:"OPEN THE SHOP","Start"))StartFromMenu();
+            if(MenuSign(new Rect(100,363,440,108),null,SavedLevel>1?"BACK TO SHIFT "+SavedLevel:"OPEN THE SHOP","Start"))StartFromMenu();
             if(MenuSign(new Rect(100,496,440,108),"SettingsButton","SETTINGS","Settings"))SetSettingsOpen(true);
             if(MenuSign(new Rect(100,623,440,108),"LevelsButton","CHOOSE A LEVEL","Levels"))OpenLevelMap();
-            if(UiButton(new Rect(345,771,193,55),"CLOCK OUT",arcadeCream,21,"Quit")){if(!Application.isEditor)Application.Quit();else Toast("Quit is available in the built demo.");}
-            if (!settingsOpen)
-            {
-                using (RuntimeUiScope("TrainingEntry", "Practice shifts button"))
-                    if (UiButton(new Rect(101,771,230,55),"PRACTICE SHIFTS",arcadeGold,21)) trainingMenu = true;
-            }
-            if (!settingsOpen)
-            {
-                using (RuntimeUiScope("BossPracticeEntry", "Boss practice entry"))
-                    if (UiButton(new Rect(1190, 771, 310, 55), "BOSS PRACTICE", arcadeGold, 23))
-                    {
-                        settingsTab = 3;
-                        SetSettingsOpen(true);
-                    }
-            }
+            if(UiButton(new Rect(178,771,284,55),"CLOCK OUT",arcadeCream,23,"Quit")){if(!Application.isEditor)Application.Quit();else Toast("Quit is available in the built demo.");}
             GUI.enabled=true;
             if(!NativeUiReady||editableUI.HasBinding("ArtMenu_0/_4/Image_0"))
                 Portrait(new Rect(730,560,190,284),false);

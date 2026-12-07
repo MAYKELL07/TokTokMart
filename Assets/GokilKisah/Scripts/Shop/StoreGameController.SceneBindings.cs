@@ -113,8 +113,11 @@ namespace GokilKisah
         {
             return CachedSceneWalkable(p);
         }
+        bool StockroomInReach() => RestockingUnlocked && StationInReach(shop.stockroom);
+
         int NearestShelf()
         {
+            if (!RestockingUnlocked) return -1;
             int best=-1;
             float nearest=float.PositiveInfinity;
             for(int i=0;i<sceneShelves.Length;i++)
@@ -130,6 +133,7 @@ namespace GokilKisah
         }
         int NearestSpill()
         {
+            if (!CleaningUnlocked) return -1;
             int best=-1;float nearest=(shop?shop.spillInteractionRadius:.65f)*100;
             for(int i=0;i<spills.Count;i++){float d=Vector2.Distance(player,spills[i]);if(d<nearest&&StaticSegmentClear(player,spills[i])){nearest=d;best=i;}}
             return best;
@@ -193,8 +197,7 @@ namespace GokilKisah
             var topLeft = inverse.MultiplyPoint3x4(min);
             var bottomRight = inverse.MultiplyPoint3x4(max);
             var logical = Rect.MinMaxRect(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y);
-            return !logical.Overlaps(PartnerOrdersArea) &&
-                (!eventStarted || eventClosed || !logical.Overlaps(ShiftEventArea));
+            return !eventStarted || eventClosed || !logical.Overlaps(ShiftEventArea);
         }
         Rect ClipWorldOverlay(Rect rect)
         {

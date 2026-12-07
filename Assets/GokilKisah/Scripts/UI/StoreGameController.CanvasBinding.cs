@@ -27,10 +27,28 @@ namespace GokilKisah
         static readonly IDisposable emptyUiScope=new EmptyUiScope();
         IDisposable NativeUiScope(string id,string title)=>NativeUiReady?editableUI.Scope(id,title):emptyUiScope;
         IDisposable RuntimeUiScope(string id,string title)=>NativeUiReady?editableUI.RuntimeScope(id,title):emptyUiScope;
-        void EditableLabel(Rect r,string value,GUIStyle style)
+        static readonly Vector2[] SpeechOutlineOffsets =
         {
-            if(NativeUiReady)editableUI.Label(r,value,style,NativeMatrix);
-            else if(drawingWorldOverlay||useOriginalImgui)GUI.Label(r,value,style);
+            new Vector2(-1.8f, -1.8f), new Vector2(-1.8f, 1.8f),
+            new Vector2(1.8f, -1.8f), new Vector2(1.8f, 1.8f)
+        };
+
+        void EditableLabel(Rect r,string value,GUIStyle style,bool outlined=false)
+        {
+            if (NativeUiReady)
+                editableUI.Label(r, value, style, NativeMatrix, outlined ? arcadeNavy : null);
+            else if (drawingWorldOverlay || useOriginalImgui)
+            {
+                if (outlined)
+                {
+                    Color fill = style.normal.textColor;
+                    style.normal.textColor = arcadeNavy;
+                    foreach (var offset in SpeechOutlineOffsets)
+                        GUI.Label(new Rect(r.position + offset, r.size), value, style);
+                    style.normal.textColor = fill;
+                }
+                GUI.Label(r, value, style);
+            }
         }
         void EditableTexture(Rect r,Texture texture,ScaleMode mode=ScaleMode.StretchToFill,bool alpha=true)
         {
@@ -65,7 +83,8 @@ namespace GokilKisah
                 var previewShopper=SpawnCustomer();previewShopper.state=ShopperState.Queuing;previewShopper.position=QueuePoint(0);customerQueue.Add(previewShopper);
                 yield return new WaitForEndOfFrame();yield return null;ResetCustomers();
             }
-            for(int tab=0;tab<6;tab++){settingsTab=tab;settingsOpen=true;yield return new WaitForEndOfFrame();yield return null;}
+            foreach (int tab in new[] { 0, 1, 2, 4, 5 })
+            { settingsTab=tab;settingsOpen=true;yield return new WaitForEndOfFrame();yield return null; }
             campaignActive=false;settingsTab=2;yield return new WaitForEndOfFrame();yield return null;
             campaignActive=true;
             settingsOpen=false;

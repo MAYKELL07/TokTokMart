@@ -32,22 +32,72 @@ namespace GokilKisah
             Text(new Rect(490,449,620,75),"Finish your goals. Be quick and accurate.\nKeep the shop tidy for more stars!",26,arcadeNavy,FontStyle.Normal,TextAnchor.MiddleCenter);
             if(UiButton(new Rect(610,558,380,60),"GOT IT",arcadeGold,28)){scoreGuideOpen=false;ReleaseMobileControls();heldKeys.Clear();}
         }}
-        void DrawShiftBriefing(bool focusPaused=false)
-        {using(NativeUiScope("ShiftBrief","Shift briefing")){
-            Shade();
-            Sticker(focusPaused?new Rect(405,340,790,210):new Rect(305,166,990,566),arcadeCream,true,5);
-            ArcadeText(focusPaused?new Rect(430,378,740,65):new Rect(340,187,920,65),
-                focusPaused?"ON A BREAK":"SHIFT "+CurrentLevel.ToString("00")+"  /  "+Targets.Title,
-                42,arcadeNavy,TextAnchor.MiddleCenter);
-            Text(focusPaused?new Rect(430,452,740,58):new Rect(370,271,860,58),
-                focusPaused?"Return to the shop to carry on.":Targets.Hint,25,arcadeTeal,FontStyle.Bold,TextAnchor.MiddleCenter);
-            if(focusPaused)return;
-            int[] goal={ServeGoal,StockGoal,CleanGoal};string[] labels={"SERVE","RESTOCK","CLEAN"};string[] icons={"CheckoutIcon01","StockCard01","PuddleIcon01"};
-            for(int i=0;i<3;i++){var r=new Rect(370+i*295,355,270,135);Panel(r,new Color(.90f,.91f,.83f));ArtImage(new Rect(r.x+20,r.y+25,64,64),icons[i]);ArcadeText(new Rect(r.x+99,r.y+12,150,55),goal[i].ToString(),42,arcadeNavy,TextAnchor.MiddleCenter);ArcadeText(new Rect(r.x+90,r.y+74,165,35),labels[i],25,arcadeTeal,TextAnchor.MiddleCenter);}
-            ArtImage(new Rect(397,523,42,42),"TimerIcon01",uiKey:"ClosingTimerIcon");
-            Text(new Rect(370,524,860,42),"CLOSING IN "+ClockText(ShiftBudget)+(mandatoryBossPending?"  /  BOSS: "+scenarioTitles[(int)MilestoneBoss(CurrentLevel)]:"  /  QUICK, ACCURATE, TIDY!"),23,arcadeNavy,FontStyle.Bold,TextAnchor.MiddleCenter);
-            if(UiButton(new Rect(520,617,560,70),"LET'S OPEN!",arcadeGold,32))StartBriefedShift();
-        }}
+        void DrawShiftBriefing(bool focusPaused = false)
+        {
+            using (NativeUiScope("ShiftBrief", "Shift briefing"))
+            {
+                if (focusPaused)
+                {
+                    Shade();
+                    Sticker(new Rect(405, 340, 790, 210), arcadeCream, true, 5);
+                    ArcadeText(new Rect(430, 378, 740, 65), "ON A BREAK", 42, arcadeNavy, TextAnchor.MiddleCenter);
+                    Text(new Rect(430, 452, 740, 58), "Return to the shop to carry on.", 25, arcadeTeal,
+                        FontStyle.Bold, TextAnchor.MiddleCenter);
+                    return;
+                }
+
+                using (RuntimeUiScope("BriefingLayout", "Shift briefing layout"))
+                {
+                    Shade("Backdrop");
+                    Sticker(new Rect(277, 157, 1046, 588), arcadeCream, true, 5, "Board");
+                    Sticker(new Rect(395, 131, 810, 88), arcadeCream, false, 3, "TitleStrip");
+                    string title = "/  " + Targets.Title.ToUpperInvariant();
+                    int titleSize = 37;
+                    float titleWidth = ArcadeStyle(titleSize, TextAnchor.MiddleLeft).CalcSize(new GUIContent(title)).x;
+                    if (titleWidth > 510)
+                    {
+                        titleSize = Mathf.FloorToInt(titleSize * 510 / titleWidth);
+                        titleWidth = ArcadeStyle(titleSize, TextAnchor.MiddleLeft).CalcSize(new GUIContent(title)).x;
+                    }
+                    float headingX = 800 - (226 + titleWidth) / 2;
+                    ArcadeText(new Rect(headingX, 145, 130, 59), "SHIFT", 39, arcadeNavy,
+                        TextAnchor.MiddleLeft, uiKey: "ShiftLabel");
+                    ArcadeText(new Rect(headingX + 136, 145, 77, 59), CurrentLevel.ToString("00"), 52, arcadeCoral,
+                        TextAnchor.MiddleCenter, uiKey: "ShiftNumber");
+                    ArcadeText(new Rect(headingX + 226, 145, titleWidth + 4, 59), title, titleSize,
+                        arcadeNavy, TextAnchor.MiddleLeft, uiKey: "ShiftName");
+
+                    Text(new Rect(385, 234, 830, 96), Targets.Hint, 32, arcadeTeal, FontStyle.Bold,
+                        TextAnchor.MiddleCenter, "Hint");
+                    float serveX = StockGoal > 0 ? 303 : CleanGoal > 0 ? 470 : 637;
+                    BriefingGoal(serveX, "SERVE", "CoinJarIcon", ServeGoal);
+                    if (StockGoal > 0) BriefingGoal(637, "RESTOCK", "StockIcon01", StockGoal);
+                    if (CleanGoal > 0) BriefingGoal(StockGoal > 0 ? 971 : 804, "CLEAN", "PuddleIcon01", CleanGoal);
+
+                    ArtImage(new Rect(580, 545, 58, 58), "TimerIcon01", "ClosingTimer");
+                    ArcadeText(new Rect(651, 549, 208, 51), "CLOSING IN", 34, arcadeNavy, uiKey: "ClosingLabel");
+                    ArcadeText(new Rect(874, 549, 150, 51), ClockText(ShiftBudget), 37, arcadeCoral, uiKey: "ClosingValue");
+                    if (mandatoryBossPending)
+                        Text(new Rect(500, 605, 600, 28), "BOSS  /  " + scenarioTitles[(int)MilestoneBoss(CurrentLevel)],
+                            22, arcadeTeal, FontStyle.Bold, TextAnchor.MiddleCenter, "Boss");
+                    if (UiButton(new Rect(506, 649, 588, 72), "LET'S OPEN!", arcadeGold, 32, "Open"))
+                        StartBriefedShift();
+                }
+            }
+        }
+
+        void BriefingGoal(float x, string label, string art, int count)
+        {
+            using (NativeUiScope(label, label + " target"))
+            {
+                Panel(new Rect(x, 373, 325, 155), arcadeLinen);
+                ArtImage(new Rect(x + 48, 384, 100, 91), art, "Icon");
+                ArcadeText(new Rect(x + 157, 390, 52, 74), "×", 43, arcadeNavy, TextAnchor.MiddleCenter, uiKey: "Multiply");
+                ArcadeText(new Rect(x + 213, 388, 66, 78), count.ToString(), 60, arcadeCoral,
+                    TextAnchor.MiddleLeft, uiKey: "Count");
+                ArcadeText(new Rect(x + 15, 468, 295, 53), label, 38, arcadeNavy, TextAnchor.MiddleCenter, uiKey: "Label");
+            }
+        }
         void ResetShiftFeedback(){taskElapsed=0;taskLastAttempt=-1;lastCountdown=-1;taskFeedbackFailed=false;scoreGuideOpen=false;}
         float TaskBudget=>skillType==1?30:24;
         void RecordTaskMiss(string reason)
@@ -66,39 +116,22 @@ namespace GokilKisah
         }
         void DrawTaskCountdown(Rect r)
         {using(NativeUiScope("TaskDeadline","Task time remaining")){
-            float left=Mathf.Max(0,TaskBudget-taskElapsed);Fill(r,new Color(.14f,.22f,.23f));Fill(new Rect(r.x,r.y,r.width*left/TaskBudget,r.height),left<=5?arcadeCoral:arcadeTeal);
+            float left=Mathf.Max(0,TaskBudget-taskElapsed);Fill(r,arcadeNavy);Fill(new Rect(r.x,r.y,r.width*left/TaskBudget,r.height),left<=5?arcadeCoral:arcadeTeal);
             ArcadeText(new Rect(r.x,r.y-1,r.width,r.height+2),InTraining?"PRACTICE":"TIME LEFT "+Mathf.CeilToInt(left)+"s",16,arcadeCream,TextAnchor.MiddleCenter);
         }}
-        void DrawTaskDrive()
-        {using(NativeUiScope("TaskDrive","Task progress and icon")){
-            var r=new Rect(412,351,36,74);ArtImage(r,"ProgressBar01");
-            var progress=new Rect(417,357,26,62);
-            using(NativeUiScope("","Fill"))
-            {
-                float amount=Mathf.Clamp01((float)taskCombo/MopHitsRequired);
-                float height=progress.height*amount;
-                EditableTextureUV(new Rect(progress.x,progress.yMax-height,progress.width,height),GameArtLibrary.UI("ProgressBar01a"),new Rect(0,0,1,amount));
-            }
-            ArtImage(new Rect(r.x+7,r.y+23,22,28),"PuddleIcon01");
-        }}
-        // The artwork exposes a transparent progress slot at these normalized coordinates.
-        static Rect CardProgress(Rect card,float amount)
+        void HudTaskRow(float y, string label, string icon, float progress, string value, Color fill)
         {
-            const float left=13f/221,right=208f/221,top=245f/274,bottom=259f/274;
-            return new Rect(card.x+card.width*left,card.y+card.height*top,
-                card.width*(right-left)*Mathf.Clamp01(amount),card.height*(bottom-top));
-        }
-        void HudCard(Rect card,string art,string label,string progress,float amount,Color fill)
-        {
-            using(NativeUiScope(label,"Task card "+label))
+            using (NativeUiScope(label, label + " progress"))
             {
-                ArtImage(card,art);
-                Fill(CardProgress(card,amount),fill,uiKey:"Progress");
-                ArcadeText(new Rect(card.x,card.yMax+3,card.width,21),label.ToUpperInvariant(),15,arcadeCream,
-                    TextAnchor.MiddleCenter,true,uiKey:"Label");
-                int countSize=progress.Length>8?12:16;
-                ArcadeText(new Rect(card.x-3,card.yMax+23,card.width+6,20),progress,countSize,arcadeCream,
-                    TextAnchor.MiddleCenter,true,uiKey:"Value");
+                ArtImage(new Rect(28, y, 46, 46), icon, "Icon");
+                ArcadeText(new Rect(82, y, 170, 23), label, 20, arcadeCream,
+                    TextAnchor.MiddleLeft, true, "Label");
+                ArcadeText(new Rect(249, y, 65, 23), value, 17, arcadeCream,
+                    TextAnchor.MiddleRight, true, "Value");
+                Panel(new Rect(82, y + 26, 232, 15), arcadeNavy, uiKey: "Border");
+                Panel(new Rect(85, y + 29, 226, 9), arcadeCream, uiKey: "Track");
+                if (progress > 0)
+                    Panel(new Rect(85, y + 29, 226 * Mathf.Clamp01(progress), 9), fill, uiKey: "Progress");
             }
         }
 
@@ -108,30 +141,44 @@ namespace GokilKisah
             {
                 var canvas=GUI.matrix;
                 GUI.matrix=HudMatrix(canvas,new Vector2(26,24));
-                ArtImage(new Rect(26,24,236,236f*431/843),"DayTimer01",uiKey:"DayTimer");
-                string day=CurrentLevel.ToString();
-                int daySize=day.Length<=2?20:day.Length==3?17:11;
-                ArcadeText(new Rect(193,43,39,32),day,daySize,ink,TextAnchor.MiddleCenter,uiKey:"Day");
-                float left=Mathf.Max(0,ShiftBudget-shiftTime);
-                ArcadeText(new Rect(109,79,147,46),ClockText(left),30,left<=30?arcadeCoral:arcadeCream,
-                    TextAnchor.MiddleCenter,uiKey:"Time");
+                using (RuntimeUiScope("CompactHud", "Keeper and shop tasks"))
+                {
+                    DrawMinimap(new Rect(25, 18, 131, 131));
+                    ArtImage(new Rect(158, 24, 190, 190f * 431 / 843), "DayTimer01", "DayTimer");
+                    string day = CurrentLevel.ToString("00");
+                    ArcadeText(new Rect(292, 36, 31, 28), day, day.Length > 2 ? 13 : 17, arcadeNavy,
+                        TextAnchor.MiddleCenter, uiKey: "Day");
+                    float left = Mathf.Max(0, ShiftBudget - shiftTime);
+                    ArcadeText(new Rect(225, 69, 119, 38), ClockText(left), 24, left <= 30 ? arcadeAlertText : arcadeCream,
+                        TextAnchor.MiddleCenter, uiKey: "Time");
 
-                HudCard(new Rect(26,144,84,104),"CheckoutCard01","Serve",Mathf.Min(served,ServeGoal)+"/"+ServeGoal,
-                    (float)served/ServeGoal,served>=ServeGoal?arcadeTeal:arcadeGold);
-                HudCard(new Rect(128,144,84,104),"PuddleCard01","Clean",Mathf.Min(hazardsCleared,CleanGoal)+"/"+CleanGoal,
-                    (float)hazardsCleared/CleanGoal,hazardsCleared>=CleanGoal?arcadeTeal:arcadeGold);
-                HudCard(new Rect(230,144,84,104),"HazardCard01","Chaos",Mathf.RoundToInt(chaos)+"%",
-                    chaos/100,chaos>60?arcadeCoral:arcadeGold);
+                    var green = new Color32(97, 219, 64, 255);
+                    float rowY = 156;
+                    if (CleanGoal > 0)
+                    {
+                        HudTaskRow(rowY, "Cleanup", "PuddleIcon01", (float)hazardsCleared / CleanGoal,
+                            Mathf.Min(hazardsCleared, CleanGoal) + "/" + CleanGoal, green);
+                        rowY += 53;
+                    }
+                    HudTaskRow(rowY, "Hazard", "HazardIcon01", chaos / 100, Mathf.RoundToInt(chaos) + "%",
+                        chaos > 60 ? arcadeCoral : green);
+                    HudTaskRow(rowY + 53, "Checkout", "CheckoutIcon01", (float)served / ServeGoal,
+                        Mathf.Min(served, ServeGoal) + "/" + ServeGoal, green);
+                    if (StockGoal > 0)
+                        HudTaskRow(rowY + 106, "Restock", "StockIcon01", (float)stockActions / StockGoal,
+                            Mathf.Min(stockActions, StockGoal) + "/" + StockGoal, green);
+                }
 
-                Panel(new Rect(26,301,288,52),arcadeCream,uiKey:"Restock");
-                ArtImage(new Rect(37,309,28,28),"StockIcon01",uiKey:"RestockIcon");
-                ArcadeText(new Rect(76,304,224,31),"RESTOCK "+Mathf.Min(stockActions,StockGoal)+"/"+StockGoal,20,arcadeNavy,uiKey:"RestockValue");
-                GoalProgress(new Rect(37,339,266,6),stockActions,StockGoal,"RestockTrack");
-
-                GUI.matrix=HudMatrix(canvas,new Vector2(1573,24));
-                Panel(new Rect(1280,24,216,58),arcadeCream,uiKey:"Till");
-                ArtImage(new Rect(1292,34,37,37),"CheckoutIcon01",uiKey:"TillIcon");
-                ArcadeText(new Rect(1341,26,143,54),Ringgit(InvoiceTotal),25,arcadeNavy,uiKey:"TillValue");
+                GUI.matrix = HudMatrix(canvas, new Vector2(1573, 24));
+                using (RuntimeUiScope("TillSummary", "Customers and takings"))
+                {
+                    ArtImage(new Rect(1355, 24, 143, 47), "CustomerCount01", "Customers");
+                    ArcadeText(new Rect(1398, 26, 93, 38), Mathf.Min(served, ServeGoal) + "/" + ServeGoal, 19,
+                        arcadeCoral, TextAnchor.MiddleCenter, uiKey: "CustomersValue");
+                    ArtImage(new Rect(1280, 74, 216, 58), "MoneyCount01", "Money");
+                    ArcadeText(new Rect(1288, 76, 150, 45), Ringgit(InvoiceTotal), 20, arcadeNavy,
+                        TextAnchor.MiddleCenter, uiKey: "MoneyValue");
+                }
                 ArtImage(new Rect(1512,23,58,63),"PauseButton01",uiKey:"PauseIcon");
                 using(NativeUiScope("Pause","Open settings"))
                     if(InterfaceButton(new Rect(1502,18,75,74)))SetSettingsOpen(true);
@@ -141,23 +188,23 @@ namespace GokilKisah
                     {
                         float soonest=CustomerPatience;
                         foreach(var c in customerQueue)soonest=Mathf.Min(soonest,CustomerPatience-c.timer);
-                        Panel(new Rect(1280,94,290,43),soonest<15?arcadeCoral:arcadeNavy);
-                        ArcadeText(new Rect(1290,98,270,35),"QUEUE "+customerQueue.Count+"  /  "+Mathf.CeilToInt(Mathf.Max(0,soonest))+"s",
+                        Panel(new Rect(1280,139,290,43),soonest<15?arcadeCoral:arcadeNavy);
+                        ArcadeText(new Rect(1290,143,270,35),"QUEUE "+customerQueue.Count+"  /  "+Mathf.CeilToInt(Mathf.Max(0,soonest))+"s",
                             19,arcadeCream,TextAnchor.MiddleCenter);
                     }
                 }
 
                 GUI.matrix=canvas;
                 bool hasNotice=Time.unscaledTime<noticeUntil&&!string.IsNullOrEmpty(notice);
-                Panel(new Rect(606,23,388,49),hasNotice?arcadeNavy:arcadeCream,uiKey:"Notice");
+                Panel(new Rect(606,23,388,49),arcadeNavy,uiKey:"Notice");
                 ArcadeText(new Rect(618,26,364,43),hasNotice?notice:Targets.Title,21,
-                    hasNotice?arcadeCream:arcadeNavy,TextAnchor.MiddleCenter,uiKey:"NoticeText");
+                    hasNotice?arcadeGold:arcadeCream,TextAnchor.MiddleCenter,uiKey:"NoticeText");
                 if(encounter!=Encounter.Store)
                 {
                     using(NativeUiScope("Encounter","Encounter status"))
                     {
-                        Panel(new Rect(470,137,660,49),resolved?arcadeTeal:arcadeCoral);
-                        ArcadeText(new Rect(485,143,630,36),resolved?"ALL CLEAR!":ActiveEncounterObjective(),
+                        Panel(new Rect(470,151,660,49),resolved?arcadeTeal:arcadeCoral);
+                        ArcadeText(new Rect(485,157,630,36),resolved?"ALL CLEAR!":ActiveEncounterObjective(),
                             21,arcadeCream,TextAnchor.MiddleCenter);
                     }
                 }

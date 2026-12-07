@@ -53,12 +53,18 @@ namespace GokilKisah
             tuning.boDeadline=Mathf.Max(11,21-CurrentLevel*.2f);
             tuning.rayWait=Mathf.Min(15,5+CurrentLevel*.3f);
             tuning.nailHits=3+Mathf.Min(5,CurrentLevel/10);
+            if (!CleaningUnlocked)
+                for (int i = spills.Count - 1; i >= 0; i--) ClearSpill(i);
             EnsureShiftCleanupWork();
-            if (Targets.focus == ShiftFocus.Restock)
-                for (int i = 0; i < shelfStock.Length; i++) shelfStock[i] = Mathf.Min(shelfStock[i], 1);
+            for (int i = 0; i < shelfStock.Length; i++)
+            {
+                if (!RestockingUnlocked) shelfStock[i] = ShelfCapacity(i);
+                else if (Targets.focus == ShiftFocus.Restock) shelfStock[i] = Mathf.Min(shelfStock[i], 1);
+            }
             if(Targets.focus==ShiftFocus.Chaos)chaos=18;
             notifiedShiftGoals=0;
             shiftBriefOpen=!testing&&!verificationRunning&&!replay;
+            tutorialIntroPage = shiftBriefOpen && TutorialDeckIndex(CurrentLevel) >= 0 ? 0 : -1;
             SetStep(shiftPlan.title, shiftPlan.hint);
             if(!shiftBriefOpen)Toast(mandatoryBossPending?"Boss shift: "+scenarioTitles[(int)MilestoneBoss(CurrentLevel)]:"Shop open");
             else noticeUntil=0;
@@ -135,7 +141,10 @@ namespace GokilKisah
         string CampaignObjective()
         {
             if(bossActive)return scenarioDescriptions[(int)encounter];
-            return "Level "+CurrentLevel+"   Serve "+served+"/"+ServeGoal+"   ·   Stock "+stockActions+"/"+StockGoal+"   ·   Clean "+hazardsCleared+"/"+CleanGoal;
+            string objective = "Level " + CurrentLevel + "   Serve " + served + "/" + ServeGoal;
+            if (StockGoal > 0) objective += "   ·   Stock " + stockActions + "/" + StockGoal;
+            if (CleanGoal > 0) objective += "   ·   Clean " + hazardsCleared + "/" + CleanGoal;
+            return objective;
         }
         int InvoicePenalty=>missedCustomers*100+priceMistakes*25;
         int InvoiceTotal=>salesCents+stockActions*75+hazardsCleared*50-InvoicePenalty;
@@ -194,7 +203,7 @@ namespace GokilKisah
             Directory.CreateDirectory(directory);var checks=new List<string>();int failures=0;
             Action<bool,string> check=(ok,name)=>{checks.Add((ok?"PASS ":"FAIL ")+name);if(!ok)failures++;};
             var randomState=UnityEngine.Random.state;testing=true;verificationRunning=true;settingsOpen=false;autoPaused=false;
-            BeginCampaignLevel(1,false);check(CurrentLevel==1&&ServeGoal==3&&StockGoal==1&&CleanGoal==1,"Level one has explicit completion targets");
+            BeginCampaignLevel(1,false);check(CurrentLevel==1&&ServeGoal==3&&StockGoal==0&&CleanGoal==0,"Level one requires only checkout");
             float firstArrival=ArrivalInterval,firstPatience=CustomerPatience,firstTask=TaskDifficulty;
             BeginCampaignLevel(12,false);check(ServeGoal>3&&StockGoal>1&&CleanGoal>1&&ArrivalInterval<firstArrival&&CustomerPatience<firstPatience&&TaskDifficulty>firstTask,"Higher levels increase traffic, targets and timing difficulty and reduce patience");
             check(MilestoneBoss(5)==Encounter.Goblins&&MilestoneBoss(10)==Encounter.KKung&&MilestoneBoss(15)==Encounter.Salmah&&MilestoneBoss(20)==Encounter.Bo&&MilestoneBoss(25)==Encounter.Goblins,"Every fifth level cycles through all four bosses");

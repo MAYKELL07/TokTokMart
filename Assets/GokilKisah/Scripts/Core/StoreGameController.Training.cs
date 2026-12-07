@@ -49,7 +49,7 @@ namespace GokilKisah
                 Shade();
                 Sticker(new Rect(353, 218, 894, 464), arcadeCream);
                 ArcadeText(new Rect(390, 258, 820, 64), "YOUR FIRST SHIFT", 46, arcadeNavy, TextAnchor.MiddleCenter);
-                Text(new Rect(430, 352, 740, 90), "Practice checkout, restocking, and cleaning in three short lessons, or open the shop now.",
+                Text(new Rect(430, 352, 740, 90), "Learn checkout, mopping and restocking in your first three shifts. You can also practice before opening.",
                     25, arcadeTeal, FontStyle.Bold, TextAnchor.MiddleCenter);
                 if (UiButton(new Rect(416, 514, 374, 69), "START PRACTICE", arcadeGold, 26))
                 {
@@ -126,6 +126,111 @@ namespace GokilKisah
             PlaySound("Confirm", .70f);
         }
 
+        bool RestockingUnlocked => !campaignActive || CurrentLevel >= 3;
+        bool CleaningUnlocked => !campaignActive || CurrentLevel >= 2;
+
+        PracticeTask CampaignLesson => !campaignActive ? PracticeTask.None : CurrentLevel switch
+        {
+            1 when served == 0 => PracticeTask.Checkout,
+            2 when hazardsCleared == 0 => PracticeTask.Cleaning,
+            3 when stockActions == 0 => PracticeTask.Restock,
+            _ => PracticeTask.None
+        };
+
+        bool CampaignLessonDestination(out Vector2 target, out string label, out string instruction)
+        {
+            string interact = TouchControlsActive ? "Tap Interact" : "Press E";
+            target = default;
+            label = instruction = null;
+            switch (CampaignLesson)
+            {
+                case PracticeTask.Checkout:
+                    target = checkout;
+                    label = "TILL";
+                    instruction = CustomerAtRegister() != null ? interact + " at the till to open the receipt." :
+                        "Go to the till and wait for a shopper.";
+                    return true;
+                case PracticeTask.Cleaning:
+                    float nearestSpill = float.PositiveInfinity;
+                    foreach (var spill in spills)
+                    {
+                        float distance = (player - spill).sqrMagnitude;
+                        if (distance >= nearestSpill) continue;
+                        nearestSpill = distance;
+                        target = spill;
+                    }
+                    label = "SPILL";
+                    instruction = interact + " by the spill to start mopping.";
+                    return nearestSpill < float.PositiveInfinity;
+                case PracticeTask.Restock:
+                    if (!carryingCrate)
+                    {
+                        target = supply;
+                        label = "CRATE";
+                        instruction = interact + " in the stockroom to pick up a crate.";
+                        return true;
+                    }
+                    float nearestShelf = float.PositiveInfinity;
+                    for (int i = 0; i < sceneShelves.Length; i++)
+                    {
+                        if (!sceneShelves[i] || shelfStock[i] >= ShelfCapacity(i)) continue;
+                        Vector2 point = ShelfPoint(i);
+                        float distance = (supply - point).sqrMagnitude;
+                        if (distance >= nearestShelf || !Walkable(point)) continue;
+                        nearestShelf = distance;
+                        target = point;
+                    }
+                    label = "SHELF";
+                    instruction = interact + " at the shelf to open the crate.";
+                    return nearestShelf < float.PositiveInfinity;
+                default:
+                    return false;
+            }
+        }
+
+        void DrawCampaignLessonMarker(Vector2 target, string label)
+        {
+            float lift = ReducedMotion ? 0 : 5 * Mathf.Sin(Time.unscaledTime * 5);
+            var area = new Rect(target.x - 60, target.y - 94 + lift, 120, 68);
+            using (NativeUiScope("TutorialMarker", "Tutorial destination"))
+            {
+                ArcadeText(new Rect(area.x, area.y, area.width, 28), label, 23, arcadeGold,
+                    TextAnchor.MiddleCenter, true, "Destination");
+                var arrow = new Rect(area.center.x - 20, area.y + 25, 40, 40);
+                Icon(arrow, "arrowOutline", arcadeNavy, "ArrowOutline");
+                Icon(arrow, "arrowDown", arcadeGold, "Arrow");
+            }
+        }
+
+        void DrawCampaignLessonHud(Vector2 target, string label, string instruction)
+        {
+            using (RuntimeUiScope("TutorialHud", "Shift tutorial"))
+            {
+                Text(new Rect(375, 79, 850, 48), instruction, 25, arcadeCream,
+                    FontStyle.Bold, TextAnchor.MiddleCenter, "Instruction", outlined: true);
+                var point = DestinationCanvasPoint(target);
+                var markerArea = new Rect(105, 139, 1390, 604);
+                if (markerArea.Contains(point)) DrawCampaignLessonMarker(point, label);
+                else DrawDirectionBadge(point, label, markerArea);
+            }
+        }
+
+        void DrawCampaignLessonTaskHint()
+        {
+            string instruction = CampaignLesson switch
+            {
+                PracticeTask.Checkout when skillType == 1 => "Add the receipt prices, enter the total, then press Charge.",
+                PracticeTask.Cleaning when skillType == 2 => "Press Do It when the marker is in the green zone. Land four strokes.",
+                PracticeTask.Restock when skillType == 0 => TouchControlsActive ? "Drag each product into an empty shelf slot." :
+                    "Drag each product into an empty shelf slot, or use the 1, 2, and 3 keys.",
+                _ => null
+            };
+            if (instruction == null || replay) return;
+            using (RuntimeUiScope("TutorialTask", "Tutorial minigame instructions"))
+                Text(new Rect(360, 735, 880, 51), instruction, 24, arcadeCream,
+                    FontStyle.Bold, TextAnchor.MiddleCenter, "Instruction", outlined: true);
+        }
+
         Vector2 PracticeTarget => practiceTask switch
         {
             PracticeTask.Checkout => checkout,
@@ -155,7 +260,9 @@ namespace GokilKisah
             var badge = new Rect(point.x - 48, point.y - 98 + lift, 96, 39);
             Panel(badge, arcadeNavy, true);
             ArcadeText(badge, PracticeDestination, 21, arcadeGold, TextAnchor.MiddleCenter);
-            ArcadeText(new Rect(point.x - 18, badge.yMax - 6, 36, 30), "v", 21, arcadeGold, TextAnchor.MiddleCenter, true);
+            var arrow = new Rect(point.x - 17, badge.yMax - 3, 34, 34);
+            Icon(arrow, "arrowOutline", arcadeNavy, "ArrowOutline");
+            Icon(arrow, "arrowDown", arcadeGold, "Arrow");
         }
 
         void DrawPracticeHud()
@@ -172,23 +279,31 @@ namespace GokilKisah
             }
         }
 
-        void DrawDestinationDirection(Vector2 target, string destination)
+        Vector2 DestinationCanvasPoint(Vector2 target)
         {
             Vector3 screen = shop.worldCamera.WorldToScreenPoint(ShopLayout.ToWorld(target));
-            Vector3 point = interfaceCanvasMatrix.inverse.MultiplyPoint3x4(new Vector3(screen.x, Screen.height - screen.y));
-            var safeArea = new Rect(115, 132, 1370, 595);
+            return interfaceCanvasMatrix.inverse.MultiplyPoint3x4(new Vector3(screen.x, Screen.height - screen.y));
+        }
+
+        void DrawDestinationDirection(Vector2 target, string destination) =>
+            DrawDirectionBadge(DestinationCanvasPoint(target), destination, new Rect(115, 132, 1370, 595));
+
+        void DrawDirectionBadge(Vector2 point, string destination, Rect safeArea)
+        {
             if (safeArea.Contains(point)) return;
 
             Vector2 edge = new Vector2(Mathf.Clamp(point.x, safeArea.xMin, safeArea.xMax),
                 Mathf.Clamp(point.y, safeArea.yMin, safeArea.yMax));
-            Vector2 direction = (Vector2)point - edge;
-            string arrow = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y) ? (direction.x < 0 ? "<" : ">") :
-                direction.y < 0 ? "^" : "v";
+            Vector2 direction = point - edge;
+            string arrow = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y) ? (direction.x < 0 ? "arrowLeft" : "arrowRight") :
+                direction.y < 0 ? "arrowUp" : "arrowDown";
             var badge = new Rect(edge.x - 72, edge.y - 21, 144, 42);
             using (NativeUiScope("Direction", "Off-screen destination"))
             {
                 Panel(badge, arcadeNavy);
-                ArcadeText(badge, destination + "  " + arrow, 21, arcadeGold, TextAnchor.MiddleCenter);
+                ArcadeText(new Rect(badge.x + 4, badge.y, 101, badge.height), destination, 21,
+                    arcadeGold, TextAnchor.MiddleCenter, uiKey: "Destination");
+                Icon(new Rect(badge.x + 107, badge.y + 6, 30, 30), arrow, arcadeGold, "Arrow");
             }
         }
 
@@ -204,7 +319,7 @@ namespace GokilKisah
                 for (int i = 0; i < PracticeTitles.Length; i++)
                 {
                     var row = new Rect(483, 315 + i * 100, 634, 72);
-                    if (UiButton(row, PracticeTitles[i], i == 0 ? arcadeGold : new Color(.87f,.91f,.83f), 27,
+                    if (UiButton(row, PracticeTitles[i], i == 0 ? arcadeGold : arcadeLinen, 27,
                         "Lesson" + i))
                     {
                         PracticeTask task = (PracticeTask)(i + 1);
@@ -212,13 +327,7 @@ namespace GokilKisah
                     }
                     ArtImage(new Rect(row.x + 29, row.y + 12, 48, 48), PracticeIcons[i], "Icon" + i);
                 }
-                if (UiButton(new Rect(471, 641, 312, 61), "BOSS PRACTICE", arcadeGold, 22))
-                {
-                    trainingMenu = false;
-                    settingsTab = 3;
-                    SetSettingsOpen(true);
-                }
-                if (UiButton(new Rect(815, 641, 312, 61), "BACK TO MENU", arcadeCream, 22))
+                if (UiButton(new Rect(644, 641, 312, 61), "BACK TO MENU", arcadeCream, 22))
                     trainingMenu = false;
             }
         }

@@ -58,7 +58,7 @@ namespace GokilKisah
             replay.onClick.AddListener(() => result(1));
             levelSelect.onClick.AddListener(() => result(2));
 
-            mapGroup = map.gameObject.AddComponent<CanvasGroup>();
+            mapGroup = map.GetComponent<CanvasGroup>();
             resultsGroup = results.gameObject.AddComponent<CanvasGroup>();
             var breakdown = new GameObject("Point breakdown", typeof(RectTransform), typeof(Text));
             breakdown.transform.SetParent(resultFailure.transform.parent, false);
@@ -145,8 +145,11 @@ namespace GokilKisah
             shiftLabel.text = "SHIFT " + selected.ToString("00");
             shiftTitle.text = target.Title.ToUpperInvariant();
             shiftHint.text = hint;
-            shiftTargets.text = target.serve + " customers\n" + target.stock + " restock" + (target.stock == 1 ? "" : "s")
-                + "\n" + target.clean + " spill" + (target.clean == 1 ? "" : "s");
+            shiftTargets.text = target.serve + " customers";
+            if (target.stock > 0)
+                shiftTargets.text += "\n" + target.stock + " restock" + (target.stock == 1 ? "" : "s");
+            if (target.clean > 0)
+                shiftTargets.text += "\n" + target.clean + " spill" + (target.clean == 1 ? "" : "s");
             int seconds = Mathf.CeilToInt(target.duration);
             string closing = seconds / 60 + ":" + (seconds % 60).ToString("00");
             shiftTime.text = string.IsNullOrEmpty(boss) ? "CLOSING IN " + closing : boss.ToUpperInvariant() + "  /  " + closing;
@@ -186,7 +189,7 @@ namespace GokilKisah
             primaryLabel.text = !won ? "RETRY SHIFT " + level : level < LastShift ? "NEXT SHIFT " + (level + 1) : "SHIFT SELECT";
         }
 
-        static string TaskTotal(int done, int goal) =>
+        static string TaskTotal(int done, int goal) => goal == 0 ? "—" :
             "<color=#11272F><size=32>x</size></color> " + done + "<color=#11272F><size=36>/" + goal + "</size></color>";
     }
 }

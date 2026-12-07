@@ -69,7 +69,7 @@ namespace GokilKisah
             for(int level=1;level<=40;level++)
             {
                 var target=new ShiftTargets(level);float nextPressure=target.workloadSeconds/target.duration;
-                check(target.serve>0&&target.stock>0&&target.clean>0&&nextPressure<1,
+                check(target.serve>0&&(target.stock>0)==(level>=3)&&(target.clean>0)==(level>=2)&&nextPressure<1,
                     "Shift "+level+" fits its tasks within the time budget");
                 if(level<=20)curve.Add(level+","+target.serve+","+target.stock+","+target.clean+","+target.duration+","+nextPressure.ToString("F4",System.Globalization.CultureInfo.InvariantCulture));
                 BeginCampaignLevel(level,false);
@@ -86,7 +86,7 @@ namespace GokilKisah
             VerifyPartnerShiftRoles(check);
             for(int missing=0;missing<3;missing++)
             {
-                BeginCampaignLevel(2,false);served=ServeGoal;stockActions=StockGoal;hazardsCleared=CleanGoal;
+                BeginCampaignLevel(3,false);served=ServeGoal;stockActions=StockGoal;hazardsCleared=CleanGoal;
                 if(missing==0)served--;else if(missing==1)stockActions--;else hazardsCleared--;
                 TickCampaign(0,true);check(!levelResults,"Shift cannot complete with missing "+new[]{"customers","restocks","cleanup"}[missing]);
             }
@@ -151,14 +151,19 @@ namespace GokilKisah
             check(served == 1 && hazardsCleared > 0 && stockActions == 0 && TotalStock() == initialStock,
                 "Stock Up helper reaches checkout and spills from spawn and leaves shelves for the player");
 
-            BeginCampaignLevel(2, false);
-            var rushCustomer = QueueCustomer();
-            initialStock = TotalStock();
-            droppedStock.Add(new DroppedStock { position = helper });
+            BeginCampaignLevel(1, false);
+            QueueCustomer();
             RunPartner();
-            check(stockActions > 0 && hazardsCleared > 0 && droppedStockPickedUp == 1 &&
-                TotalStock() > initialStock && served == 0 && CustomerAtRegister() == rushCustomer,
-                "Lunch Rush helper restocks, mops and picks up stock while the player owns checkout");
+            check(served == 0 && spills.Count == 0 && !PartnerOrderAvailable(PartnerOrder.Restock),
+                "Welcome Shift reserves the first checkout for the player and keeps cleaning and restocking locked");
+
+            BeginCampaignLevel(2, false);
+            QueueCustomer();
+            initialStock = TotalStock();
+            RunPartner();
+            check(stockActions == 0 && hazardsCleared == 0 && TotalStock() == initialStock &&
+                !PartnerOrderAvailable(PartnerOrder.Restock) && !PartnerOrderAvailable(PartnerOrder.Mop),
+                "Lunch Rush reserves the mop lesson for the player and keeps shelves full");
 
             BeginCampaignLevel(4, false);
             int initialSpills = spills.Count;

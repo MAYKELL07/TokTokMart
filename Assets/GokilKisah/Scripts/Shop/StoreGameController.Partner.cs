@@ -8,10 +8,18 @@ namespace GokilKisah
         enum PartnerTask { Idle, StepAside, Checkout, Mop, CollectCrate, Restock, PickUp }
         enum PartnerOrder { Auto, Checkout, Restock, Mop }
 
-        static readonly Rect PartnerOrdersArea = new Rect(1184, 151, 384, 125);
-
+        const float PartnerTalkDistance = 58f;
+        bool partnerDialogOpen;
+        string partnerSpeech;
+        float partnerSpeechUntil;
         PartnerOrder partnerOrder;
         float partnerOrderUntil;
+
+        string PartnerName => zack ? "Sam" : "Zack";
+
+        bool CanTalkToPartner => sceneInitialized && campaignActive && !replay && !verificationRunning &&
+            (player - helper).sqrMagnitude <= PartnerTalkDistance * PartnerTalkDistance &&
+            StaticSegmentClear(player, helper) && !EncounterInteractionInReach();
 
         bool OrderMatches(PartnerTask task) => partnerOrder switch
         {
@@ -21,49 +29,94 @@ namespace GokilKisah
             _ => false
         };
 
-        void RequestPartnerOrder(PartnerOrder order)
+        void OpenPartnerDialog()
         {
-            if (!campaignActive || levelResults || gameOver || skillType >= 0 || settingsOpen || shiftBriefOpen || autoPaused || replay) return;
-            if (partnerOrder == order)
-            {
-                partnerOrder = PartnerOrder.Auto;
-                if (partnerTask != PartnerTask.Idle) ClearPartnerTask();
-                return;
-            }
+            partnerDialogOpen = true;
+            bufferedActionUntil = -1;
+            playerVelocity = Vector2.zero;
+            ReleaseMobileControls();
+            Time.timeScale = 0;
+            PlaySound("Click", .55f);
+        }
 
+        bool PartnerOrderAvailable(PartnerOrder order) => order switch
+        {
+            PartnerOrder.Checkout => CampaignLesson != PracticeTask.Checkout,
+            PartnerOrder.Mop => CleaningUnlocked && CampaignLesson != PracticeTask.Cleaning,
+            PartnerOrder.Restock => RestockingUnlocked && CampaignLesson != PracticeTask.Restock,
+            _ => true
+        };
+
+        void ChoosePartnerOrder(PartnerOrder order)
+        {
+            if (!partnerDialogOpen || !PartnerOrderAvailable(order)) return;
+
+            partnerDialogOpen = false;
             partnerOrder = order;
             partnerOrderUntil = shiftTime + 18f;
             if (!OrderMatches(partnerTask)) ClearPartnerTask();
             partnerSearchIn = 0;
+            PlaySound("Confirm", .55f);
+            SpeakAsPartner(order switch
+            {
+                PartnerOrder.Checkout => "I'll cover the till.",
+                PartnerOrder.Mop => "I'll mop up.",
+                _ => "I'll restock the shelves."
+            });
         }
 
         void ReadPartnerOrderKeys(UnityEngine.InputSystem.Keyboard keyboard)
         {
-            if (keyboard == null || !campaignActive || skillType >= 0) return;
-            if (keyboard.digit1Key.wasPressedThisFrame) RequestPartnerOrder(PartnerOrder.Checkout);
-            else if (keyboard.digit2Key.wasPressedThisFrame) RequestPartnerOrder(PartnerOrder.Restock);
-            else if (keyboard.digit3Key.wasPressedThisFrame) RequestPartnerOrder(PartnerOrder.Mop);
+            if (keyboard == null) return;
+            if (keyboard.digit1Key.wasPressedThisFrame) ChoosePartnerOrder(PartnerOrder.Checkout);
+            else if (keyboard.digit2Key.wasPressedThisFrame) ChoosePartnerOrder(PartnerOrder.Mop);
+            else if (keyboard.digit3Key.wasPressedThisFrame) ChoosePartnerOrder(PartnerOrder.Restock);
         }
 
-        void DrawPartnerOrders()
+        void SpeakAsPartner(string line)
         {
-            using (RuntimeUiScope("PartnerOrders", "Partner orders"))
+            partnerSpeech = line;
+            partnerSpeechUntil = Time.time + 3.2f;
+        }
+
+        void DrawPartnerDialog(Vector2 anchor)
+        {
+            using (RuntimeUiScope("PartnerDialog", "Talk to your helper"))
             {
-                Sticker(PartnerOrdersArea, arcadeCream, true, 3);
-                string status = partnerOrder == PartnerOrder.Auto || OrderMatches(partnerTask) ? aiStatus :
-                    partnerOrder == PartnerOrder.Checkout ? "Waiting for a free till" :
-                    partnerOrder == PartnerOrder.Restock ? "Looking for a shelf to refill" : "Looking for a spill";
-                Text(new Rect(1200, 163, 352, 27), (zack ? "SAM" : "ZACK") + "  /  " + status, 17, arcadeNavy, FontStyle.Bold);
-                PartnerOrderButton(new Rect(1197, 197, 112, 54), PartnerOrder.Checkout, MobileInterface ? "TILL" : "1 TILL");
-                PartnerOrderButton(new Rect(1319, 197, 112, 54), PartnerOrder.Restock, MobileInterface ? "STOCK" : "2 STOCK");
-                PartnerOrderButton(new Rect(1441, 197, 112, 54), PartnerOrder.Mop, MobileInterface ? "MOP" : "3 MOP");
+                var speech = SpeechLineArea(anchor);
+                speech.y = Mathf.Clamp(speech.y, 92, 538);
+                Text(new Rect(speech.x, speech.y, speech.width, 28), PartnerName, 20, arcadeGold,
+                    FontStyle.Bold, TextAnchor.MiddleCenter, "Name", outlined: true);
+                bool canServe = PartnerOrderAvailable(PartnerOrder.Checkout);
+                bool canMop = PartnerOrderAvailable(PartnerOrder.Mop);
+                bool canStock = PartnerOrderAvailable(PartnerOrder.Restock);
+                string line = canServe || canMop || canStock ? "Need a hand?" : "Try the till first. I'll be here if you need me.";
+                Text(new Rect(speech.x, speech.y + 28, speech.width, 36), line, 27, arcadeCream,
+                    FontStyle.Bold, TextAnchor.MiddleCenter, "Line", outlined: true);
+
+                bool mobile = MobileInterface;
+                if (canServe && DialogueChoice(624, mobile ? "Cover the till" : "1  Cover the till", "Till"))
+                    ChoosePartnerOrder(PartnerOrder.Checkout);
+                if (canMop && DialogueChoice(676, mobile ? "Mop a spill" : "2  Mop a spill", "Mop"))
+                    ChoosePartnerOrder(PartnerOrder.Mop);
+                if (canStock && DialogueChoice(728, mobile ? "Restock shelves" : "3  Restock shelves", "Restock"))
+                    ChoosePartnerOrder(PartnerOrder.Restock);
+                if (DialogueChoice(797, mobile ? "Leave" : "Esc  Leave", "Back", secondary: true))
+                    partnerDialogOpen = false;
             }
         }
 
-        void PartnerOrderButton(Rect rect, PartnerOrder order, string label)
+        bool DialogueChoice(float y, string label, string key, bool secondary = false)
         {
-            if (UiButton(rect, label, partnerOrder == order ? arcadeGold : new Color(.85f, .90f, .84f), 20,
-                order.ToString())) RequestPartnerOrder(order);
+            using (NativeUiScope(key, label))
+            {
+                var area = new Rect(605, y, 390, 48);
+                bool hovered = Application.isPlaying && area.Contains(Event.current.mousePosition);
+                var color = hovered ? arcadeGold : secondary ? arcadeLinen : arcadeCream;
+                Text(area, label, secondary ? 20 : 25, color, FontStyle.Bold, TextAnchor.MiddleCenter,
+                    "Choice", outlined: true);
+                return InterfaceButton(area);
+            }
         }
 
         const float PartnerSpeed = 151f;
@@ -79,6 +132,8 @@ namespace GokilKisah
         void ResetPartner()
         {
             ClearPartnerTask();
+            partnerDialogOpen = false;
+            partnerSpeechUntil = 0;
             partnerOrder = PartnerOrder.Auto;
             partnerOrderUntil = 0;
             partnerBreak = partnerSearchIn = partnerAvoidFor = 0;
@@ -102,16 +157,17 @@ namespace GokilKisah
 
         bool PartnerCanRestock(ShiftFocus focus)
         {
-            return campaignActive && (partnerOrder == PartnerOrder.Restock ||
+            return campaignActive && PartnerOrderAvailable(PartnerOrder.Restock) && (partnerOrder == PartnerOrder.Restock ||
                 focus != ShiftFocus.Restock && (focus != ShiftFocus.Warmup || stockActions > 0)) &&
                 shop.stockroom && shop.stockroom.isActiveAndEnabled;
         }
 
-        bool PartnerCanMop(ShiftFocus focus) => campaignActive && (partnerOrder == PartnerOrder.Mop || focus != ShiftFocus.Cleanup);
+        bool PartnerCanMop(ShiftFocus focus) => campaignActive && PartnerOrderAvailable(PartnerOrder.Mop) &&
+            (partnerOrder == PartnerOrder.Mop || focus != ShiftFocus.Cleanup);
 
         bool CanPartnerServe(Shopper shopper, ShiftFocus focus)
         {
-            return campaignActive && shopper != null && !PlayerAtRegister &&
+            return campaignActive && PartnerOrderAvailable(PartnerOrder.Checkout) && shopper != null && !PlayerAtRegister &&
                 (partnerOrder == PartnerOrder.Checkout || focus != ShiftFocus.Rush && (focus != ShiftFocus.Warmup || served > 0));
         }
 
@@ -127,7 +183,7 @@ namespace GokilKisah
             if (!PartnerTaskAvailable(shopper, focus)) ClearPartnerTask();
             if (partnerOrder != PartnerOrder.Auto && !OrderMatches(partnerTask) && shiftTime >= partnerOrderUntil)
             {
-                Toast("Partner order expired");
+                SpeakAsPartner("I couldn't get to that one.");
                 partnerOrder = PartnerOrder.Auto;
             }
 
@@ -145,7 +201,7 @@ namespace GokilKisah
                             if (PartnerCanRestock(focus)) FindPartnerShelf();
                             break;
                         case PartnerOrder.Mop:
-                            FindPartnerSpill();
+                            if (PartnerCanMop(focus)) FindPartnerSpill();
                             break;
                     }
                 }
@@ -188,7 +244,7 @@ namespace GokilKisah
                     return;
                 case PartnerTask.Checkout:
                     if (partnerWorkTime < PartnerCheckoutSeconds) return;
-                    Speak(shopper, "Okay boss, I got this one.");
+                    SpeakAsPartner("That customer's all sorted.");
                     ServeCustomer();
                     partnerBreak = 3f;
                     break;
@@ -198,7 +254,7 @@ namespace GokilKisah
                     {
                         hazardsCleared++;
                         PlaySound("Mop", .55f);
-                        Toast("Partner cleaned a spill");
+                        SpeakAsPartner("Spill cleaned up.");
                     }
                     partnerBreak = 2f;
                     break;
@@ -208,7 +264,7 @@ namespace GokilKisah
                     shelfStock[index] = ShelfCapacity(index);
                     stockActions++;
                     PlaySound("Stock", .55f);
-                    Toast("Partner restocked a shelf");
+                    SpeakAsPartner("Shelf restocked.");
                     partnerBreak = 3f;
                     break;
                 case PartnerTask.PickUp:
@@ -366,6 +422,8 @@ namespace GokilKisah
             {
                 partner.heldStock = Instantiate(shop.playerCharacter.heldStock, partner.transform, false);
                 partner.heldStock.name = "Partner carried crate";
+                if (partner.TryGetComponent<FootDepthSorter>(out var depth))
+                    depth.AttachCarriedArtwork(partner.heldStock.GetComponentInChildren<SpriteRenderer>(true));
             }
             if (partner.heldStock && partner.heldStock.gameObject.activeSelf != carrying)
                 partner.heldStock.gameObject.SetActive(carrying);

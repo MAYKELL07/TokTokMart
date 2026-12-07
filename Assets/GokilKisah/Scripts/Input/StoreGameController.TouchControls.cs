@@ -95,7 +95,7 @@ namespace GokilKisah
             if(began)
             {
                 if(stick.Contains(point)&&stickFinger<0)stickFinger=id;
-                else if(action.Contains(point))ActionInput();
+                else if(action.Contains(point))ActionInput(allowPartnerTalk: false);
                 else if(sprint.Contains(point)&&sprintFinger<0){sprintFinger=id;touchSprint=true;}
             }
             if(stickFinger==id)
@@ -107,7 +107,7 @@ namespace GokilKisah
         }
         void UpdateMobileControls()
         {
-            if(shiftTransition!=null||!TouchControlsActive||!selected||mainMenu||settingsOpen||autoPaused||gameOver||levelResults||skillType>=0||replay||shiftBriefOpen||scoreGuideOpen||practiceComplete)
+            if(shiftTransition!=null||partnerDialogOpen||!TouchControlsActive||!selected||mainMenu||settingsOpen||autoPaused||gameOver||levelResults||skillType>=0||replay||shiftBriefOpen||scoreGuideOpen||practiceComplete)
             {ReleaseMobileControls();return;}
 
             bool anyTouch = false, stickHeld = false, sprintHeld = false;

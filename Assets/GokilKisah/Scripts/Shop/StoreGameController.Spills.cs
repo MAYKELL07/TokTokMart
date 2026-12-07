@@ -13,7 +13,7 @@ namespace GokilKisah
         float cleanFlash;
         bool TrySpawnSpill(Vector2 position,int limit=7)
         {
-            if(spills.Count>=limit||!Walkable(position))return false;
+            if(!CleaningUnlocked||spills.Count>=limit||!Walkable(position))return false;
             foreach(var spill in spills)if(Vector2.Distance(spill,position)<SpillSpacing)return false;
             for(int i=cleanPatches.Count-1;i>=0;i--)
             {

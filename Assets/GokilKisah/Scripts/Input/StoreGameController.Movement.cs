@@ -24,7 +24,7 @@ namespace GokilKisah
         {
             if(EncounterInteractionInReach())return true;
             if (bossPractice) return false;
-            return DeliveryInReach()||NearestDroppedItem()>=0||NearestSpill()>=0||StationInReach(shop.stockroom)||NearestShelf()>=0||StationInReach(shop.register);
+            return DeliveryInReach()||NearestDroppedItem()>=0||NearestSpill()>=0||StockroomInReach()||NearestShelf()>=0||StationInReach(shop.register);
         }
         void ProcessBufferedAction()
         {

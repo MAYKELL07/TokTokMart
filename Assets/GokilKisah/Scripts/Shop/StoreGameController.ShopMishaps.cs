@@ -137,7 +137,8 @@ namespace GokilKisah
             droppedStockPickedUp++;
             chaos = Mathf.Max(0, chaos - 4);
             PlaySound("Pickup");
-            Toast(byPartner ? "Partner picked up fallen stock" : "Stock picked up");
+            if (byPartner) SpeakAsPartner("I picked up the fallen stock.");
+            else Toast("Stock picked up");
         }
 
         void PresentDroppedStock(DroppedStock item)
@@ -173,33 +174,55 @@ namespace GokilKisah
                 }
             }
 
+        }
+
+        bool TryGetSpeechAnchor(Vector2 position, out Vector2 anchor)
+        {
+            var screen = shop.worldCamera.WorldToScreenPoint(ShopLayout.ToWorld(position - new Vector2(0, 90)));
+            anchor = interfaceCanvasMatrix.inverse.MultiplyPoint3x4(new Vector3(screen.x, Screen.height - screen.y));
+            return screen.z > 0 && anchor.x >= 18 && anchor.x <= 1582 && anchor.y >= 30 && anchor.y <= 870;
+        }
+
+        static Rect SpeechLineArea(Vector2 anchor)
+        {
+            const float width = 420;
+            return new Rect(Mathf.Clamp(anchor.x - width / 2, 20, 1580 - width),
+                Mathf.Clamp(anchor.y - 60, 94, 776), width, 58);
+        }
+
+        void DrawShopSpeech()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            Rect helperArea = default;
+            if (partnerSpeechUntil > Time.time && TryGetSpeechAnchor(helper, out var helperAnchor))
+            {
+                helperArea = SpeechLineArea(helperAnchor);
+                using (RuntimeUiScope("HelperSpeech", "Helper speech"))
+                    Text(helperArea, partnerSpeech, 21, arcadeCream, FontStyle.Bold, TextAnchor.LowerCenter,
+                        "Line", outlined: true);
+            }
+
             Shopper speaker = null;
+            Rect shopperArea = default;
             float closest = 310 * 310;
             foreach (var shopper in customers)
             {
                 if (shopper.speechUntil <= Time.time) continue;
                 float distance = (player - shopper.position).sqrMagnitude;
-                if (distance >= closest) continue;
+                if (distance >= closest || !TryGetSpeechAnchor(shopper.position, out var shopperAnchor)) continue;
+                var area = SpeechLineArea(shopperAnchor);
+                if (area.Overlaps(helperArea))
+                    area.y = helperArea.y >= 160 ? helperArea.y - area.height - 8 : helperArea.yMax + 8;
                 closest = distance;
                 speaker = shopper;
+                shopperArea = area;
             }
-            if (speaker == null) return;
 
-            // Keep the text a fixed size on the HUD and pin the tail to the shopper when visible.
-            Vector2 speechPosition = speaker.position - new Vector2(0, 95);
-            Vector3 screen = shop.worldCamera.WorldToScreenPoint(ShopLayout.ToWorld(speechPosition));
-            var anchor = interfaceCanvasMatrix.inverse.MultiplyPoint3x4(new Vector3(screen.x, Screen.height - screen.y));
-            if (anchor.x < 24 || anchor.x > 1576 || anchor.y < 70 || anchor.y > 850) return;
-            Matrix4x4 world = GUI.matrix;
-            GUI.matrix = interfaceCanvasMatrix;
-            float x = Mathf.Clamp(anchor.x - 182, 18, 1218);
-            float y = Mathf.Clamp(anchor.y - 65, 98, 780);
-            var box = new Rect(x, y, 364, 60);
-            Panel(new Rect(anchor.x - 8, box.yMax - 6, 16, 15), arcadeNavy);
-            Panel(box, arcadeNavy, true);
-            Panel(new Rect(box.x + 3, box.y + 3, box.width - 6, box.height - 6), arcadeCream);
-            Text(new Rect(x + 12, y + 3, box.width - 24, box.height - 6), speaker.speech, 21, arcadeNavy, FontStyle.Bold, TextAnchor.MiddleCenter);
-            GUI.matrix = world;
+            if (speaker != null)
+                using (RuntimeUiScope("ShopperSpeech", "Shopper speech"))
+                    Text(shopperArea, speaker.speech, 21, arcadeCream, FontStyle.Bold, TextAnchor.LowerCenter,
+                        "Line", outlined: true);
         }
     }
 }

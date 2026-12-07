@@ -39,7 +39,11 @@ namespace GokilKisah
         bool cleanCaptureMode;
         Coroutine demoRoutine;
         Font font;
-        readonly Color ink = new Color(.08f,.13f,.19f), muted = new Color(.70f,.77f,.79f), mint = new Color(.35f,.91f,.70f), gold = new Color(1,.76f,.30f), red = new Color(1,.34f,.36f);
+        static Color ink => arcadeNavy;
+        static Color mint => arcadeMint;
+        static Color gold => arcadeGold;
+        static Color red => arcadeCoral;
+        static readonly Color muted = new Color32(186, 207, 200, 255);
         readonly string[] names = { "STORE TASKS", "GOBLINS / UNCLE RAY", "K-KUNG / BREAKER", "MISS SALMAH / REAR ATTACK", "BO / TIMED CAN KICK" };
         Vector2[] switches = { new Vector2(350,450), new Vector2(1080,190), new Vector2(1300,660), new Vector2(730,190) };
         Vector2[] cans = { new Vector2(425,495), new Vector2(810,670), new Vector2(1030,245) };
@@ -80,12 +84,13 @@ namespace GokilKisah
             shelves.Clear();
             InitializeSceneBindings();
         }
-        void OnDestroy() { Time.captureFramerate=0; Time.timeScale=1; foreach(var icon in arcadeIcons.Values)if(icon)Destroy(icon);arcadeIcons.Clear(); if(invoiceStar)Destroy(invoiceStar);if(roundedPanel)Destroy(roundedPanel);if(shopFloor)Destroy(shopFloor);if(streetFloor)Destroy(streetFloor); }
+        void OnDestroy() { Time.captureFramerate=0; Time.timeScale=1; foreach(var icon in arcadeIcons.Values)if(icon)Destroy(icon);arcadeIcons.Clear(); if(invoiceStar)Destroy(invoiceStar);if(roundedPanel)Destroy(roundedPanel);if(shopFloor)Destroy(shopFloor);if(streetFloor)Destroy(streetFloor); if(minimapTexture)Destroy(minimapTexture); }
         public void Choose(bool chooseZack) { mainMenu=false; selected=true; zack=chooseZack; if(!testing&&!verificationRunning&&!replay)BeginCampaignLevel(SavedLevel); PlaySound("Confirm"); }
         public void ResetRun(Encounter next)
         {
             if(campaignActive){tuning.rayWait=5;tuning.boDeadline=18;tuning.nailHits=3;}
             shiftBriefOpen=false;
+            tutorialIntroPage = -1;
             practiceTask=PracticeTask.None;practiceComplete=bossPractice=false;
             ResetSpillLifecycle();
             campaignActive=false;levelResults=false;bossActive=false;mandatoryBossPending=false;
@@ -123,6 +128,11 @@ namespace GokilKisah
             UpdateInterfacePointer();
             UpdatePolish();
             UpdateMobileControls();
+            if (partnerDialogOpen)
+            {
+                if (!autoPaused) ReadPartnerOrderKeys(Keyboard.current);
+                return;
+            }
             pulse+=Time.deltaTime;
             if(shiftTransition!=null || mainMenu || !selected || practiceComplete || (bossPractice && resolved) || gameOver || levelResults || settingsOpen || autoPaused || shiftBriefOpen || scoreGuideOpen) return;
             float dt=Time.deltaTime; shiftTime+=dt;TickShiftFeedback(dt);
@@ -130,12 +140,13 @@ namespace GokilKisah
             {
                 Vector2 dir=touchMove; var kb=Keyboard.current;
                 if (skillType == 0) HandleRestockKeyboard(kb);
-                else ReadPartnerOrderKeys(kb);
                 if(kb?.aKey.isPressed==true||kb?.leftArrowKey.isPressed==true||heldKeys.Contains(KeyCode.A)||heldKeys.Contains(KeyCode.LeftArrow))dir.x--;
                 if(kb?.dKey.isPressed==true||kb?.rightArrowKey.isPressed==true||heldKeys.Contains(KeyCode.D)||heldKeys.Contains(KeyCode.RightArrow))dir.x++;
                 if(kb?.wKey.isPressed==true||kb?.upArrowKey.isPressed==true||heldKeys.Contains(KeyCode.W)||heldKeys.Contains(KeyCode.UpArrow))dir.y--;
                 if(kb?.sKey.isPressed==true||kb?.downArrowKey.isPressed==true||heldKeys.Contains(KeyCode.S)||heldKeys.Contains(KeyCode.DownArrow))dir.y++;
-                if(kb!=null&&(kb.eKey.wasPressedThisFrame||kb.spaceKey.wasPressedThisFrame))ActionInput();
+                if (kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
+                    ActionInput(kb.eKey.wasPressedThisFrame);
+                if (partnerDialogOpen) return;
                 bool sprint=touchSprint||kb?.leftShiftKey.isPressed==true||kb?.rightShiftKey.isPressed==true||heldKeys.Contains(KeyCode.LeftShift)||heldKeys.Contains(KeyCode.RightShift);
                 float speed=MovementSpeed(sprint,dir.sqrMagnitude>0);
                 var before=player;
@@ -210,7 +221,7 @@ namespace GokilKisah
             if(droppedIndex>=0){PickUpDroppedItem(droppedIndex);return;}
             int spillIndex=NearestSpill();
             if(spillIndex>=0){BeginSkill(2,spillIndex);return;}
-            if(StationInReach(shop.stockroom)) { if(carryingCrate){Toast("Crate already held");return;} PlaySound("Pickup");carryingCrate=true;SetStep("02 / RESTOCK THE SHELF","Take the crate to a shelf. Drag the stock into its empty slots.");Toast("Crate collected");return; }
+            if(StockroomInReach()) { if(carryingCrate){Toast("Crate already held");return;} PlaySound("Pickup");carryingCrate=true;SetStep("02 / RESTOCK THE SHELF","Take the crate to a shelf. Drag the stock into its empty slots.");Toast("Crate collected");return; }
             int shelfIndex=NearestShelf();
             if(shelfIndex>=0) {if(!carryingCrate)Toast("Collect a crate first");else if(shelfStock[shelfIndex]>=ShelfCapacity(shelfIndex))Toast("This shelf is full");else BeginSkill(0,shelfIndex);return;}
             if(StationInReach(shop.register)) {if(CustomerAtRegister()!=null)BeginSkill(1,CustomerAtRegister().id);else Toast("Till is clear");return;}
@@ -271,8 +282,9 @@ namespace GokilKisah
         }
         Color ActorColor(bool isZack) {return isZack?new Color(.53f,.64f,1):mint;}
         void Fill(Rect r,Color c,string uiKey=""){using(NativeUiScope(uiKey,"Fill")){if(drawingWorldOverlay){r=ClipWorldOverlay(r);if(r.width<=0||r.height<=0)return;}GUI.color=c;EditableTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;}}
-        void Text(Rect r,string value,int size,Color c,FontStyle weight=FontStyle.Normal,TextAnchor align=TextAnchor.UpperLeft,string uiKey="")
-        {using(NativeUiScope(uiKey,"Text: "+value)){if(drawingWorldOverlay&&!WorldOverlayVisible(r))return;int pixels=size<28?Mathf.RoundToInt(size*textScale):size;int key=pixels*100+(int)weight*10+(int)align;if(!labelStyles.TryGetValue(key,out var style)){style=new GUIStyle(GUI.skin.label){font=weight==FontStyle.Bold?boldFont:font,fontSize=pixels,fontStyle=FontStyle.Normal,alignment=align,wordWrap=true,padding=new RectOffset(0,0,0,0)};labelStyles[key]=style;}style.normal.textColor=c;EditableLabel(r,value,style);}}
+        void Text(Rect r,string value,int size,Color c,FontStyle weight=FontStyle.Normal,TextAnchor align=TextAnchor.UpperLeft,
+            string uiKey="", bool outlined=false)
+        {using(NativeUiScope(uiKey,"Text: "+value)){if(drawingWorldOverlay&&!WorldOverlayVisible(r))return;int pixels=size<28?Mathf.RoundToInt(size*textScale):size;int key=pixels*100+(int)weight*10+(int)align;if(!labelStyles.TryGetValue(key,out var style)){style=new GUIStyle(GUI.skin.label){font=weight==FontStyle.Bold?boldFont:font,fontSize=pixels,fontStyle=FontStyle.Normal,alignment=align,wordWrap=true,padding=new RectOffset(0,0,0,0)};labelStyles[key]=style;}style.normal.textColor=c;EditableLabel(r,value,style,outlined);}}
         readonly Dictionary<int,GUIStyle> labelStyles=new Dictionary<int,GUIStyle>();
         bool Button(Rect r,string value,Color c,int size=16,string uiKey="")
         {using(NativeUiScope(uiKey,"Button")){return UiButton(r,value,c,size, uiKey:"StoreGameController_25424");}}

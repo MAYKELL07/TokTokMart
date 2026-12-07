@@ -47,6 +47,7 @@ namespace GokilKisah
         {
             var c=new Shopper{id=++nextCustomer,position=ShopDoor,goal=ShopLayout.ToGame(shop.customerEntryTarget.position),
                 wanted=1+((nextCustomer-1)%MaxBasketItems),clumsy=campaignActive?nextCustomer%Targets.SpillEvery==1:nextCustomer%3==1,state=ShopperState.Entering};
+            c.clumsy &= CleaningUnlocked;
             customers.Add(c);return c;
         }
         void ChooseShelf(Shopper c)
@@ -138,15 +139,16 @@ namespace GokilKisah
                     c.timer+=dt;
                     if(c.timer>=0.85f+(c.id%3==0?1.20f:0))
                     {
-                        // Stock is removed when collected. Payment never takes stock a second time.
+                        // In the first two lessons the shelves stay full while customers learn the usual route.
                         if(shelfStock[c.shelf]>0)
                         {
-                            int slot=--shelfStock[c.shelf];
+                            int slot = RestockingUnlocked ? --shelfStock[c.shelf] :
+                                (c.id + c.visits) % shelfStock[c.shelf];
                             c.items.Add(ReleaseShopArt.ShelfProduct(c.shelf,slot));
                             c.basket++;c.visits++;
                         }
                         if(c.clumsy&&c.basket>0)CustomerSpill(c);
-                        else if(c.visits==1&&c.id%4==2)TryDropShelfItem(c);
+                        else if(RestockingUnlocked&&c.visits==1&&c.id%4==2)TryDropShelfItem(c);
                         ChooseShelf(c);
                     }
                     continue;

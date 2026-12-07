@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1600, y: 827}
+  m_SizeDelta: {x: 1600, y: 683}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &700100003
 MonoBehaviour:
@@ -160,12 +160,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7064521911772442589}
+  m_Father: {fileID: 7696494673168567528}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1100, y: -683}
-  m_SizeDelta: {x: 420, y: 19}
+  m_AnchoredPosition: {x: 15, y: -547}
+  m_SizeDelta: {x: 390, y: 22}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &700100022
 CanvasRenderer:
@@ -188,7 +188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.78, g: 0.87, b: 0.82, a: 1}
+  m_Color: {r: 0.08, g: 0.36, b: 0.33, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1797,7 +1797,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1067.5, y: -683}
+  m_AnchoredPosition: {x: 1067.5, y: -667}
   m_SizeDelta: {x: 485, y: 408}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2588813583786771500
@@ -7949,6 +7949,7 @@ RectTransform:
   - {fileID: 1258499269877353353}
   - {fileID: 1552256277592864715}
   - {fileID: 1527880531038386458}
+  - {fileID: 700100021}
   m_Father: {fileID: 700100002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -11681,7 +11682,6 @@ RectTransform:
   - {fileID: 5999804357561614505}
   - {fileID: 6639960972944996297}
   - {fileID: 7848167864806062587}
-  - {fileID: 700100021}
   - {fileID: 700100002}
   - {fileID: 1282869714065893230}
   - {fileID: 5147582501923066254}

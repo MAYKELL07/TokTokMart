@@ -25,7 +25,9 @@ namespace GokilKisah
         readonly HashSet<KeyCode> heldKeys=new HashSet<KeyCode>();
         int actionInputFrame=-1,escapeInputFrame=-1;
         [Serializable] class AudioEvent { public int frame;public string sound;public float gain; }
-        readonly Color paper=new Color(.97f,.95f,.89f), surface=new Color(.15f,.23f,.23f), teal=new Color(.13f,.67f,.53f);
+        static readonly Color paper = new Color32(250, 244, 226, 255);
+        static Color surface => arcadeNavy;
+        static Color teal => arcadeTeal;
         readonly string[] scenarioTitles={"Store shift","Goblins","K-Kung","Miss Salmah","Bo & the gang"};
         readonly string[] scenarioDescriptions={
             "Keep the shelves stocked, serve your customers and clean up spills.",
@@ -139,7 +141,7 @@ namespace GokilKisah
         void UpdatePolish()
         {
             autoPaused=!focused&&pauseOnFocusLoss&&!testing&&!verificationRunning&&!recordingSounds;
-            Time.timeScale=settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen?0:1;
+            Time.timeScale=settingsOpen||autoPaused||shiftBriefOpen||scoreGuideOpen||partnerDialogOpen?0:1;
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 EscapeInput();
@@ -159,16 +161,22 @@ namespace GokilKisah
         {
             if(shiftTransition!=null)return;
             if(escapeInputFrame==Time.frameCount)return;escapeInputFrame=Time.frameCount;
+            if (partnerDialogOpen) { partnerDialogOpen = false; return; }
             if((trainingMenu || onboardingOpen) && mainMenu){trainingMenu=onboardingOpen=false;return;}
             if(scoreGuideOpen){scoreGuideOpen=false;return;}if(levelMapOpen&&mainMenu){levelMapOpen=false;return;}
             if(skillType>=0&&!settingsOpen&&!replay)CancelCurrentTask();
             else SetSettingsOpen(!settingsOpen);
         }
-        void ActionInput()
+        void ActionInput(bool allowPartnerTalk = true)
         {
-            if(shiftTransition!=null)return;
+            if(shiftTransition!=null || partnerDialogOpen)return;
             if(actionInputFrame==Time.frameCount||settingsOpen||autoPaused||replay||!selected||mainMenu||gameOver||levelResults||shiftBriefOpen||scoreGuideOpen)return;
             actionInputFrame=Time.frameCount;
+            if (allowPartnerTalk && skillType < 0 && CanTalkToPartner)
+            {
+                OpenPartnerDialog();
+                return;
+            }
             if(skillType>=0){bufferedActionUntil=-1;if(skillType==2)Interact();}
             else {bufferedActionUntil=Time.unscaledTime+.14f;if(InteractionInReach()){bufferedActionUntil=-1;Interact();}}
         }
@@ -179,7 +187,7 @@ namespace GokilKisah
             if(e.type==EventType.KeyUp){heldKeys.Remove(e.keyCode);return;}
             if(e.type!=EventType.KeyDown||!heldKeys.Add(e.keyCode))return;
             if(e.keyCode==KeyCode.Escape){EscapeInput();e.Use();}
-            else if((e.keyCode==KeyCode.E||e.keyCode==KeyCode.Space)&&selected&&!settingsOpen){ActionInput();e.Use();}
+            else if((e.keyCode==KeyCode.E||e.keyCode==KeyCode.Space)&&selected&&!settingsOpen){ActionInput(e.keyCode == KeyCode.E);e.Use();}
         }
         void StopReplay()
         {if(demoRoutine!=null)StopCoroutine(demoRoutine);demoRoutine=null;replay=false;ResetRun(encounter);}
@@ -203,13 +211,23 @@ namespace GokilKisah
         }}
         bool UiButton(Rect r,string label,Color c,int size=18,string uiKey="",string art=null)
         {using(NativeUiScope(uiKey,"UiButton: "+label)){
-            bool hover=r.Contains(Event.current.mousePosition)&&GUI.enabled;
+            bool hover = Application.isPlaying && GUI.enabled && r.Contains(Event.current.mousePosition);
             var artwork = art == null ? null : GameArtLibrary.ShiftArtwork(art);
             Color face = artwork ? (GUI.enabled ? Color.white : new Color(.66f,.66f,.66f)) :
                 !GUI.enabled ? Color.Lerp(c,paper,.45f) : hover ? Color.Lerp(c,Color.white,.17f) : c;
-            Sticker(r,face,uiKey:"StoreInterface_8183",artwork:artwork);
-            ArcadeText(r,label,size,artwork?Color.clear:c==surface||c==arcadeCoral?arcadeCream:arcadeNavy,
-                TextAnchor.MiddleCenter, uiKey:"StoreInterface_8284");
+            var artworkFrame = r;
+            if (artwork)
+            {
+                // The inset artwork keeps its source proportions within the full hit area.
+                const float padding = 8f;
+                Vector2 artSize = artwork.rect.size;
+                float scale = Mathf.Min((r.width - padding) / artSize.x, (r.height - padding) / artSize.y);
+                Vector2 frameSize = artSize * scale + Vector2.one * padding;
+                artworkFrame = new Rect(r.center - frameSize * .5f, frameSize);
+            }
+            Sticker(artworkFrame,face,uiKey:"StoreInterface_8183",artwork:artwork);
+            Color labelColor = !GUI.enabled ? arcadeNavy : c == surface || c == arcadeCoral || c == arcadeTeal ? arcadeCream : arcadeNavy;
+            ArcadeText(r,label,size,artwork?Color.clear:labelColor,TextAnchor.MiddleCenter,uiKey:"StoreInterface_8284");
             bool clicked=InterfaceButton(r);if(clicked)PlaySound("Click",.55f);return clicked;
         }}
         void Eyebrow(Rect r,string label,Color c) {Text(r,label,14,c,FontStyle.Bold, uiKey:"StoreInterface_8540");}
@@ -245,6 +263,13 @@ namespace GokilKisah
                 GUI.matrix=Matrix4x4.identity;
                 return;
             }
+            if (partnerDialogOpen)
+            {
+                if (!TryGetSpeechAnchor(helper, out var anchor)) anchor = new Vector2(800, 480);
+                DrawPartnerDialog(anchor);
+                GUI.matrix = Matrix4x4.identity;
+                return;
+            }
             if (InTraining && practiceComplete && !settingsOpen)
             {
                 DrawTrainingCard();
@@ -265,6 +290,7 @@ namespace GokilKisah
                 return;
             }
             if(cleanCaptureMode){if(skillType>=0)DrawSkill();GUI.matrix=Matrix4x4.identity;return;}
+            bool guided = CampaignLessonDestination(out var lessonTarget, out var lessonLabel, out var lessonInstruction);
             var canvas=GUI.matrix;GUI.matrix=SceneOverlayMatrix();drawingWorldOverlay=true;
             if(skillType<0&&!settingsOpen&&!autoPaused&&!shiftBriefOpen&&!scoreGuideOpen&&!gameOver)
             {
@@ -282,12 +308,11 @@ namespace GokilKisah
                 else if (bossPractice) DrawBossPracticeHud();
                 else
                 {
-                    DrawNovemberHud();
+                    DrawShiftHud();
                     if (campaignActive && !replay)
                     {
-                        DrawPartnerOrders();
-                        DrawShiftEventHud();
-                        if (EncounterDestination(out var destination, out var label))
+                        if (guided) DrawCampaignLessonHud(lessonTarget, lessonLabel, lessonInstruction);
+                        else if (EncounterDestination(out var destination, out var label))
                         {
                             using (RuntimeUiScope("BossDirection", "Boss destination"))
                                 DrawDestinationDirection(destination, label);
@@ -297,15 +322,24 @@ namespace GokilKisah
             }
             GUI.enabled=!settingsOpen&&!replay;
             if(TouchControlsActive&&gameplayHud)DrawMobileControls();
-            if(gameplayHud&&!TouchControlsActive&&!InTraining)DrawContextHint();
+            if (gameplayHud)
+            {
+                DrawShopSpeech();
+                if (!InTraining) DrawContextHint();
+            }
             GUI.enabled=true;
             if(!selected&&!settingsOpen)DrawArcadeSelection();
             else if(gameOver&&!settingsOpen)DrawGameOver();
-            else if(skillType>=0&&!settingsOpen&&!autoPaused)DrawSkill();
+            else if(skillType>=0&&!settingsOpen&&!autoPaused)
+            {
+                DrawSkill();
+                DrawCampaignLessonTaskHint();
+            }
             if (!settingsOpen && bossPractice && shiftBriefOpen && !autoPaused) DrawBossPracticeBrief();
             else if(!settingsOpen&&(shiftBriefOpen||autoPaused))
             {
                 if(InTraining&&!autoPaused)DrawTrainingCard();
+                else if (!autoPaused && tutorialIntroPage >= 0) DrawTutorialIntro(CurrentLevel, tutorialIntroPage);
                 else DrawShiftBriefing(autoPaused);
             }
             if(settingsOpen)DrawSettings();
@@ -334,19 +368,41 @@ namespace GokilKisah
             if (DeliveryInReach()) return "Collect delivery crate";
             if(NearestDroppedItem()>=0)return "Pick up fallen stock";
             if(NearestSpill()>=0)return "Mop the spill";
-            if(StationInReach(shop.stockroom))return "Collect stock";
+            if(StockroomInReach())return "Collect stock";
             int index=NearestShelf();if(index>=0)return shelfStock[index]>=ShelfCapacity(index)?"Shelf is full":carryingCrate?"Restock shelf":"Needs a stock crate";
             if(StationInReach(shop.register))return CustomerAtRegister()!=null?"Serve customer":"Waiting for a shopper";
             return "Move near a station";
         }
-        void DrawContextHint()
+        void DrawShiftHud()
         {
-            string hint=InteractionLabel();
-            if(!selected||replay||skillType>=0||hint=="Move near a station")return;
-            using (RuntimeUiScope("KeyboardPrompt", "Keyboard interaction"))
+            DrawNovemberHud();
+            if (!campaignActive || replay) return;
+            DrawShiftEventHud();
+        }
+
+        void DrawContextHint(bool previewTalk = false)
+        {
+            bool talk = previewTalk || CanTalkToPartner;
+            bool touch = TouchControlsActive;
+            if (!selected || replay || skillType >= 0 || (touch && !talk)) return;
+            string hint = talk ? "Talk to " + PartnerName : InteractionLabel();
+            if (hint == "Move near a station") return;
+            using (RuntimeUiScope("KeyboardPrompt", "Interaction hint"))
             {
-                Panel(new Rect(535,787,530,48),surface);
-                Text(new Rect(546,791,508,40),"E  ·  "+hint,21,paper,FontStyle.Bold,TextAnchor.MiddleCenter);
+                var area = new Rect(535, 787, 530, 48);
+                if (talk)
+                {
+                    Text(area, touch ? hint : "E  " + hint, 22, arcadeCream, FontStyle.Bold, TextAnchor.MiddleCenter,
+                        "Talk", outlined: true);
+                    if (touch && InterfaceButton(area)) OpenPartnerDialog();
+                    return;
+                }
+                var key = new Rect(545, 794, 38, 34);
+                Panel(area, arcadeNavy, true);
+                Panel(key, arcadeGold);
+                ArcadeText(key, "E", 20, arcadeNavy, TextAnchor.MiddleCenter);
+                Text(new Rect(key.xMax + 13, 791, area.xMax - key.xMax - 23, 40), hint,
+                    21, arcadeCream, FontStyle.Bold, TextAnchor.MiddleLeft);
             }
         }
         void DrawSelection()
@@ -454,13 +510,27 @@ namespace GokilKisah
             if(Button(new Rect(1245,y+5,90,42),value?"On":"Off",value?mint:new Color(.79f,.83f,.76f),18, uiKey:"StoreInterface_17675"))value=!value;
         }}
         void DrawSettings()
-        {using(NativeUiScope("DrawSettings" + settingsTab,"DrawSettings")){
+        {
+            if (settingsTab == 3) settingsTab = 2;
+            using var scope = NativeUiScope("DrawSettings" + settingsTab,"DrawSettings");
             Shade(uiKey:"StoreInterface_17839");Sticker(new Rect(240,102,1120,694),paper,true,6, uiKey:"StoreInterface_17847");
             ArcadeText(new Rect(278,133,590,55),"SHOP SETTINGS",38,arcadeNavy, uiKey:"StoreInterface_17909");
             if(Button(new Rect(1187,133,133,46),"Back",surface,17, uiKey:"StoreInterface_17992"))SetSettingsOpen(false);
             Fill(new Rect(278,206,1042,1),new Color(.77f,.82f,.75f), uiKey:"StoreInterface_18080");
-            string[] tabs={"Audio","Display","Gameplay","Boss Practice","Controls","Credits"};
-            for(int i=0;i<tabs.Length;i++)if(Button(new Rect(278,235+i*62,270,52),tabs[i],settingsTab==i?mint:new Color(.86f,.89f,.82f),21, uiKey:"StoreInterface_18276"))settingsTab=i;
+            string[] tabs={"Audio","Display","Gameplay",null,"Controls","Credits"};
+            int row = 0, nextTab = settingsTab;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                if (tabs[i] == null)
+                {
+                    // Keep the binding indices of the authored Controls and Credits rows.
+                    if (NativeUiReady) editableUI.SkipScope("StoreInterface_18276");
+                    continue;
+                }
+                if (Button(new Rect(278,235+row*62,270,52),tabs[i],settingsTab==i?mint:arcadeLinen,21,uiKey:"StoreInterface_18276"))
+                    nextTab=i;
+                row++;
+            }
             Fill(new Rect(582,235,1,475),new Color(.77f,.82f,.75f), uiKey:"StoreInterface_18398");
             if(settingsTab==0)
             {
@@ -503,35 +573,6 @@ namespace GokilKisah
                     Text(new Rect(641,646,650,40),"SHIFT "+CurrentLevel+"  /  "+Targets.Title,22,ink,FontStyle.Bold,uiKey:"ShiftType");
                     if(Button(new Rect(641,717,690,44),"Restart level "+CurrentLevel,gold,19,uiKey:"StoreInterface_21472")){SetSettingsOpen(false);BeginCampaignLevel(CurrentLevel,campaignPersistence);}
                 }
-                else
-                {
-                    Text(new Rect(641,646,650,40),"Practice any encounter in Boss Practice.",22,ink,uiKey:"PracticeHint");
-                    if(Button(new Rect(641,717,690,44),"Restart this encounter",gold,19,uiKey:"StoreInterface_22097"))
-                    {
-                        if (bossPractice) StartBossPractice(encounter);
-                        else { StopReplay(); SetSettingsOpen(false); }
-                    }
-                }
-            }
-            else if(settingsTab==3)
-            {
-                using (RuntimeUiScope("BossSelection", "Playable boss encounters"))
-                {
-                    ArcadeText(new Rect(641, 234, 690, 52), "BOSS PRACTICE", 37, arcadeNavy);
-                    Text(new Rect(641, 300, 690, 67), campaignActive || InTraining
-                        ? "Return to the main menu before opening boss practice."
-                        : "Practice all four encounters with your current keeper.",
-                        23, arcadeTeal, FontStyle.Bold);
-                    GUI.enabled = !campaignActive && !InTraining;
-                    for (int i = 1; i < scenarioTitles.Length; i++)
-                    {
-                        Encounter boss = (Encounter)i;
-                        var row = new Rect(641, 384 + (i - 1) * 78, 690, 63);
-                        if (UiButton(row, scenarioTitles[i].ToUpperInvariant(), arcadeCream, 26, boss.ToString()))
-                            StartBossPractice(boss);
-                    }
-                    GUI.enabled = true;
-                }
             }
             else if(settingsTab==4)DrawControlSettings();
             else
@@ -541,8 +582,9 @@ namespace GokilKisah
                 Text(new Rect(641,650,650,60),"Additional art and SFX · Kenney (CC0)\nBigbesty · Khurasan   /   Lato · Łukasz Dziedzic",19,new Color(.30f,.41f,.39f), uiKey:"StoreInterface_23631");
             }
             if(Button(new Rect(267,730,290,44),"Main menu",surface,19, uiKey:"StoreInterface_23832"))ReturnToMainMenu();
+            settingsTab = nextTab;
             if(Event.current.isMouse)Event.current.Use();
-        }}
+        }
     }
 }
 

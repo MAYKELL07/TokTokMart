@@ -17,8 +17,8 @@ The [stored Canvas template](Assets/GokilKisah/Archive/UI/TokMartEditableUI.pref
 
 ## Previewing and saving
 
-Scene previews use the same screen visibility rules as Play Mode. **Touch layout**, **Settings during a shift**, and **Show alerts and task progress** expose alternate states. Text, artwork, and positions in Edit Mode are the authored values. During Play Mode, live counters, timers, progress fills, and responsive layout use actual gameplay values and the window size.
+**Game UI Preview** renders the scene Canvas with sample counters, timers, progress, and gameplay-generated controls. Edit the selected screen in the Hierarchy or Inspector and the preview updates as you work. **Touch layout**, **Settings during a shift**, and **Show alerts and task progress** change the sample state. **First Shift** previews onboarding, **Helper Dialog** previews conversation options, and the **Tutorial** screens preview both lesson pages.
 
-**Clear Preview** restores the original object visibility. Saving, switching prefab stages, and entering Play Mode also clear the preview. Use **Save and Play** to check a saved layout at the gameâ€™s current resolution. **Validate UI References** checks Canvas bindings and prefab references without changing scene or asset files.
+**Clear Preview** restores the original object visibility. Use **Save and Play** to check the UI in the Game view with the current resolution and live gameplay values. In Play Mode, **Select Live Canvas** selects the running Canvas. **Validate UI References** checks Canvas bindings and prefab references without changing scene or asset files.
 
 **Bind Game Data** updates the properties that still match their authored defaults, such as the text of a counter. Changing a color, font, or texture keeps your authored choice. **Animate Layout** allows the binding to offset or resize a gauge or other moving element. **Hide From Game** hides a Canvas element and its children in previews and gameplay. Use **Disable Interaction** on a button or slider to keep it disabled across gameplay states.

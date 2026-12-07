@@ -9,6 +9,7 @@ namespace GokilKisah
         void StartBriefedShift()
         {
             shiftBriefOpen=false;noticeUntil=0;bufferedActionUntil=-1;
+            tutorialIntroPage = -1;
             ReleaseMobileControls();heldKeys.Clear();Time.timeScale=settingsOpen||autoPaused?0:1;
             PlaySound("Confirm");
         }
@@ -45,7 +46,7 @@ namespace GokilKisah
         }
         void NotifyShiftGoals()
         {
-            int mask=(served>=ServeGoal?1:0)|(stockActions>=StockGoal?2:0)|(hazardsCleared>=CleanGoal?4:0);
+            int mask=(served>=ServeGoal?1:0)|(StockGoal>0&&stockActions>=StockGoal?2:0)|(CleanGoal>0&&hazardsCleared>=CleanGoal?4:0);
             int fresh=mask&~notifiedShiftGoals;notifiedShiftGoals|=mask;
             if(fresh==0||testing||verificationRunning)return;
             PlaySound("Success",.55f);

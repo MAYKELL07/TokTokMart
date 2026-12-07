@@ -30,7 +30,6 @@ namespace GokilKisah.Editor
             ("DrawSettings0_0", "Audio Settings"),
             ("DrawSettings1_0", "Display Settings"),
             ("DrawSettings2_0", "Gameplay Settings"),
-            ("DrawSettings3_0", "Boss Practice"),
             ("DrawSettings4_0", "Control Settings"),
             ("DrawSettings5_0", "Credits")
         };
@@ -40,15 +39,40 @@ namespace GokilKisah.Editor
         [SerializeField] TokMartCanvas canvas;
         [SerializeField] bool touch, duringShift, variants, savedLayouts, appearance;
         Vector2 scroll;
-        string pendingKey, previewKey, previewError, validation;
+        static readonly (string Key, string Label)[] GeneratedScreens =
+        {
+            ("Onboarding_0", "First Shift"),
+            ("PartnerDialog_0", "Helper Dialog"),
+            ("TutorialIntro01", "Tutorial / Checkout"),
+            ("TutorialIntro02", "Tutorial / Mopping"),
+            ("TutorialIntro03", "Tutorial / Restocking"),
+            ("TutorialIntro05", "Tutorial / Goblins"),
+            ("TutorialIntro10", "Tutorial / K-Kung"),
+            ("TutorialIntro15", "Tutorial / Miss Salmah"),
+            ("TutorialIntro20", "Tutorial / Bo")
+        };
+        const int PreviewWidth = 1600, PreviewHeight = 900;
+
+        [SerializeField] string previewKey;
+        string pendingKey, previewError, validation;
+        bool framePreview;
+        TokMartCanvas previewSource, renderedCanvas;
+        HashSet<GameObject> lastVisible;
         Scene sampleScene;
         StoreGameController sample;
+        Camera previewCamera;
+        RenderTexture previewTexture;
 
         [MenuItem("TokTokMart/UI/Open UI Layout Editor")]
         public static void OpenMenu() => Open(CurrentCanvas());
 
         [MenuItem("TokTokMart/UI/Clear UI Preview")]
-        public static void ClearPreview() => TokMartUiPreview.Clear();
+        public static void ClearPreview()
+        {
+            TokMartUiPreview.Clear();
+            foreach (var window in Resources.FindObjectsOfTypeAll<TokMartUIWorkspace>())
+                window.ClearLayoutPreview();
+        }
 
         static TokMartCanvas CurrentCanvas()
         {
@@ -83,51 +107,175 @@ namespace GokilKisah.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode || !Find(ui, key)) return;
             Open(ui);
             var window = GetWindow<TokMartUIWorkspace>();
-            window.pendingKey = key;
-            window.Repaint();
+            window.QueuePreview(key, true);
         }
 
-        void OnEnable() => Undo.postprocessModifications += UpdatePreviewVisibility;
-
-        UndoPropertyModification[] UpdatePreviewVisibility(UndoPropertyModification[] changes)
+        void OnEnable()
         {
-            if (TokMartUiPreview.IsActive && previewKey != null && changes.Any(change =>
-                change.currentValue.target is TokMartCanvasElement &&
-                change.currentValue.propertyPath == nameof(TokMartCanvasElement.hideFromGame)))
-            {
-                pendingKey = previewKey;
-                Repaint();
-            }
-            return changes;
+            ObjectChangeEvents.changesPublished += OnObjectChanges;
+            Undo.undoRedoPerformed += RefreshPreview;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            RefreshPreview();
         }
 
         void OnDisable()
         {
-            Undo.postprocessModifications -= UpdatePreviewVisibility;
+            ObjectChangeEvents.changesPublished -= OnObjectChanges;
+            Undo.undoRedoPerformed -= RefreshPreview;
+            EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             TokMartUiPreview.Clear();
-            if (sampleScene.IsValid()) EditorSceneManager.ClosePreviewScene(sampleScene);
+            ReleaseRenderPreview();
         }
 
-        void ApplyPreview(string key)
+        void OnPlayModeChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.ExitingEditMode) ReleaseRenderPreview();
+            if (state == PlayModeStateChange.EnteredEditMode) RefreshPreview();
+            Repaint();
+        }
+
+        void OnObjectChanges(ref ObjectChangeEventStream changes)
+        {
+            if (!previewSource || string.IsNullOrEmpty(previewKey)) return;
+            for (int i = 0; i < changes.length; i++)
+            {
+                if (!AffectsPreview(ref changes, i)) continue;
+                RefreshPreview();
+                return;
+            }
+        }
+
+        bool AffectsPreview(ref ObjectChangeEventStream changes, int index)
+        {
+            switch (changes.GetEventType(index))
+            {
+                case ObjectChangeKind.ChangeGameObjectOrComponentProperties:
+                    changes.GetChangeGameObjectOrComponentPropertiesEvent(index, out var property);
+                    return IsPreviewObject(property.scene, property.instanceId);
+                case ObjectChangeKind.ChangeGameObjectStructure:
+                    changes.GetChangeGameObjectStructureEvent(index, out var structure);
+                    return IsPreviewObject(structure.scene, structure.instanceId);
+                case ObjectChangeKind.ChangeChildrenOrder:
+                    changes.GetChangeChildrenOrderEvent(index, out var order);
+                    return IsPreviewObject(order.scene, order.instanceId);
+                case ObjectChangeKind.CreateGameObjectHierarchy:
+                    changes.GetCreateGameObjectHierarchyEvent(index, out var created);
+                    return IsPreviewObject(created.scene, created.instanceId);
+                case ObjectChangeKind.DestroyGameObjectHierarchy:
+                    changes.GetDestroyGameObjectHierarchyEvent(index, out var destroyed);
+                    return IsPreviewObject(destroyed.scene, destroyed.parentInstanceId);
+                case ObjectChangeKind.ChangeGameObjectParent:
+                    changes.GetChangeGameObjectParentEvent(index, out var moved);
+                    return IsPreviewObject(moved.newScene, moved.instanceId) ||
+                        IsPreviewObject(moved.previousScene, moved.previousParentInstanceId);
+                default:
+                    return false;
+            }
+        }
+
+        bool IsPreviewObject(Scene scene, EntityId id)
+        {
+            if (scene != previewSource.gameObject.scene) return false;
+            var target = EditorUtility.EntityIdToObject(id);
+            var node = target is Component component ? component.transform : (target as GameObject)?.transform;
+            return node && (node == previewSource.transform || node.IsChildOf(previewSource.transform));
+        }
+
+        void RefreshPreview()
+        {
+            if (!string.IsNullOrEmpty(previewKey)) QueuePreview(previewKey, false);
+        }
+
+        void QueuePreview(string key, bool frame)
+        {
+            pendingKey = key;
+            framePreview |= frame;
+            Repaint();
+        }
+
+        void ClearLayoutPreview()
+        {
+            TokMartUiPreview.Clear();
+            previewKey = pendingKey = previewError = null;
+            framePreview = false;
+            lastVisible = null;
+            previewSource = null;
+            ReleaseRenderPreview();
+            Repaint();
+        }
+
+        void ReleaseRenderPreview()
+        {
+            if (renderedCanvas) renderedCanvas.ReleaseLayoutPreviewSprites();
+            if (sample) sample.ReleaseUiLayoutPreviewAssets();
+            if (sampleScene.IsValid()) EditorSceneManager.ClosePreviewScene(sampleScene);
+            if (previewTexture) DestroyImmediate(previewTexture);
+            sampleScene = default;
+            previewTexture = null;
+            renderedCanvas = null;
+            sample = null;
+            previewCamera = null;
+        }
+
+        HashSet<string> RenderPreview(string key)
+        {
+            if (!sample)
+            {
+                sampleScene = EditorSceneManager.NewPreviewScene();
+                var host = new GameObject("UI preview state") { hideFlags = HideFlags.HideAndDontSave };
+                SceneManager.MoveGameObjectToScene(host, sampleScene);
+                sample = host.AddComponent<StoreGameController>();
+                previewCamera = host.AddComponent<Camera>();
+                previewCamera.scene = sampleScene;
+                previewCamera.enabled = false;
+                previewCamera.clearFlags = CameraClearFlags.SolidColor;
+                previewCamera.backgroundColor = new Color32(39, 54, 56, 255);
+                previewCamera.orthographic = true;
+                previewTexture = new RenderTexture(PreviewWidth, PreviewHeight, 24)
+                {
+                    hideFlags = HideFlags.HideAndDontSave,
+                    name = "TokTokMart UI Preview"
+                };
+                previewCamera.targetTexture = previewTexture;
+            }
+
+            if (renderedCanvas)
+            {
+                renderedCanvas.ReleaseLayoutPreviewSprites();
+                DestroyImmediate(renderedCanvas.gameObject);
+            }
+
+            renderedCanvas = Instantiate(canvas, new InstantiateParameters { scene = sampleScene });
+            renderedCanvas.gameObject.hideFlags = HideFlags.HideAndDontSave;
+            var renderCanvas = renderedCanvas.GetComponent<Canvas>();
+            renderCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            renderCanvas.worldCamera = previewCamera;
+            renderCanvas.planeDistance = 1;
+            sample.RenderUiLayoutPreview(renderedCanvas, key, touch, duringShift, variants);
+            Canvas.ForceUpdateCanvases();
+            previewCamera.Render();
+            return new HashSet<string>(renderedCanvas.designRoot.GetComponentsInChildren<TokMartCanvasElement>()
+                .Select(element => element.key));
+        }
+
+        void ApplyPreview(string key, bool frame)
         {
             var selected = Find(canvas, key);
-            if (!selected) return;
+            bool storedTemplate = PrefabStageUtility.GetCurrentPrefabStage()?.assetPath == CanvasTemplate;
+            bool runtimeScreen = !storedTemplate &&
+                (Screens.Any(screen => screen.Key == key) || GeneratedScreens.Any(screen => screen.Key == key));
+            if ((runtimeScreen && !canvas.designRoot) || (!runtimeScreen && !selected)) return;
             var elements = canvas.designRoot.GetComponentsInChildren<TokMartCanvasElement>(true);
             IEnumerable<TokMartCanvasElement> visible;
-            bool storedTemplate = PrefabStageUtility.GetCurrentPrefabStage()?.assetPath == CanvasTemplate;
-            if (!storedTemplate && Screens.Any(screen => screen.Key == key))
+
+            if (runtimeScreen)
             {
-                if (!sample)
-                {
-                    sampleScene = EditorSceneManager.NewPreviewScene();
-                    var host = new GameObject("UI preview state") { hideFlags = HideFlags.HideAndDontSave };
-                    SceneManager.MoveGameObjectToScene(host, sampleScene);
-                    sample = host.AddComponent<StoreGameController>();
-                }
-                visible = sample.CollectUiPreview(canvas, key, touch, duringShift, variants);
+                var visibleKeys = RenderPreview(key);
+                visible = elements.Where(element => visibleKeys.Contains(element.key));
             }
             else
             {
+                ReleaseRenderPreview();
                 visible = selected.GetComponentsInChildren<TokMartCanvasElement>(true);
             }
 
@@ -141,23 +289,37 @@ namespace GokilKisah.Editor
                     if (!binding || !binding.hideFromGame) visibleObjects.Add(parent.gameObject);
                 }
             }
-            TokMartUiPreview.Show(canvas.gameObject.scene, elements.Select(e => e.gameObject), visibleObjects.Contains);
+            if (!TokMartUiPreview.IsActive || canvas != previewSource || lastVisible == null || !lastVisible.SetEquals(visibleObjects))
+                TokMartUiPreview.Show(canvas.gameObject.scene, elements.Select(e => e.gameObject), visibleObjects.Contains);
+            lastVisible = visibleObjects;
+            previewSource = canvas;
             previewKey = key;
-            SelectAndFrame(selected.transform as RectTransform, canvas.designRoot);
+            if (frame && selected) SelectAndFrame((RectTransform)selected.transform, canvas.designRoot);
         }
 
         void OnGUI()
         {
             canvas = CurrentCanvas();
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorGUILayout.HelpBox("The Game view shows the live UI during Play Mode.", MessageType.Info);
+                if (GUILayout.Button("Open Game View")) EditorApplication.ExecuteMenuItem("Window/General/Game");
+                using (new EditorGUI.DisabledScope(!canvas))
+                    if (GUILayout.Button("Select Live Canvas")) Selection.activeGameObject = canvas.gameObject;
+                return;
+            }
+
+            if (previewSource && canvas != previewSource) ClearLayoutPreview();
             if (Event.current.type == EventType.Repaint && pendingKey != null && canvas)
             {
                 var requested = pendingKey;
+                bool frame = framePreview;
                 pendingKey = null;
-                try { ApplyPreview(requested); previewError = null; }
+                framePreview = false;
+                try { ApplyPreview(requested, frame); previewError = null; }
                 catch (Exception exception) { previewError = exception.Message; Debug.LogException(exception); }
             }
 
-            using var disabled = new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode);
             using var scrolling = new EditorGUILayout.ScrollViewScope(scroll);
             scroll = scrolling.scrollPosition;
             var stage = PrefabStageUtility.GetCurrentPrefabStage();
@@ -165,7 +327,7 @@ namespace GokilKisah.Editor
             {
                 if (GUILayout.Button("Return to Scene"))
                 {
-                    TokMartUiPreview.Clear();
+                    ClearLayoutPreview();
                     StageUtility.GoToMainStage();
                     return;
                 }
@@ -180,6 +342,12 @@ namespace GokilKisah.Editor
                 EditorGUILayout.HelpBox(validation, validation.StartsWith("UI reference check passed") ? MessageType.Info : MessageType.Warning);
             if (!string.IsNullOrEmpty(previewError))
                 EditorGUILayout.HelpBox(previewError, MessageType.Warning);
+            if (previewTexture)
+            {
+                EditorGUILayout.LabelField("Game UI Preview", EditorStyles.boldLabel);
+                var rect = GUILayoutUtility.GetAspectRect((float)PreviewWidth / PreviewHeight);
+                if (Event.current.type == EventType.Repaint) GUI.DrawTexture(rect, previewTexture, ScaleMode.ScaleToFit, false);
+            }
 
             if (canvas)
                 DrawCanvasOptions();
@@ -206,9 +374,9 @@ namespace GokilKisah.Editor
                         }
                     }
                 }
-                using (new EditorGUI.DisabledScope(!TokMartUiPreview.IsActive))
+                using (new EditorGUI.DisabledScope(!TokMartUiPreview.IsActive && !previewTexture))
                 {
-                    if (GUILayout.Button("Clear Preview")) TokMartUiPreview.Clear();
+                    if (GUILayout.Button("Clear Preview")) ClearLayoutPreview();
                 }
             }
         }
@@ -230,15 +398,18 @@ namespace GokilKisah.Editor
             EditorGUI.BeginChangeCheck();
             touch = EditorGUILayout.Toggle("Touch layout", touch);
             duringShift = EditorGUILayout.Toggle("Settings during a shift", duringShift);
-            variants = EditorGUILayout.Toggle("Show alerts and task progress", variants);
-            if (EditorGUI.EndChangeCheck() && TokMartUiPreview.IsActive && previewKey != null)
-                pendingKey = previewKey;
+            bool tutorialPreview = previewKey?.StartsWith("TutorialIntro", StringComparison.Ordinal) == true;
+            variants = EditorGUILayout.Toggle(tutorialPreview ? "Show second page" : "Show alerts and task progress", variants);
+            if (EditorGUI.EndChangeCheck()) RefreshPreview();
 
             var keys = canvas.designRoot
                 ? new HashSet<string>(canvas.designRoot.GetComponentsInChildren<TokMartCanvasElement>(true).Select(element => element.key))
                 : new HashSet<string>();
             foreach (var (key, label) in Screens)
-                if (keys.Contains(key) && GUILayout.Button(label)) pendingKey = key;
+                if (keys.Contains(key) && GUILayout.Button(label)) QueuePreview(key, true);
+            if (PrefabStageUtility.GetCurrentPrefabStage() == null)
+                foreach (var (key, label) in GeneratedScreens)
+                    if (GUILayout.Button(label)) QueuePreview(key, true);
 
             savedLayouts = EditorGUILayout.Foldout(savedLayouts, "Stored Canvas Layouts", true);
             if (savedLayouts && canvas.designRoot)
@@ -247,12 +418,13 @@ namespace GokilKisah.Editor
                 foreach (Transform root in canvas.designRoot)
                 {
                     var element = root.GetComponent<TokMartCanvasElement>();
-                    if (element && !Screens.Any(screen => screen.Key == element.key) && GUILayout.Button(root.name))
-                        pendingKey = element.key;
+                    if (element && element.key != "DrawSettings3_0" &&
+                        !Screens.Any(screen => screen.Key == element.key) && GUILayout.Button(root.name))
+                        QueuePreview(element.key, true);
                 }
                 if (PrefabStageUtility.GetCurrentPrefabStage() == null && GUILayout.Button("Open Stored Canvas Template"))
                 {
-                    TokMartUiPreview.Clear();
+                    ClearLayoutPreview();
                     PrefabStageUtility.OpenPrefab(CanvasTemplate);
                 }
             }
@@ -333,13 +505,17 @@ namespace GokilKisah.Editor
                 Undo.RecordObject(binding, "Set menu fade visibility");
                 binding.hideFromGame = hidden;
                 SaveChange(binding);
-                pendingKey = "ArtMenu_0";
+                QueuePreview("ArtMenu_0", false);
             }
 
             var fields = new SerializedObject(fade);
             EditorGUILayout.PropertyField(fields.FindProperty("leftOpacity"));
             EditorGUILayout.PropertyField(fields.FindProperty("rightOpacity"));
-            if (fields.ApplyModifiedProperties()) fade.GetComponent<Graphic>().SetVerticesDirty();
+            if (fields.ApplyModifiedProperties())
+            {
+                fade.GetComponent<Graphic>().SetVerticesDirty();
+                RefreshPreview();
+            }
         }
 
         void EditCredit(string label, string key, bool multiline = false)
@@ -367,6 +543,7 @@ namespace GokilKisah.Editor
                 SaveChange(binding);
             }
             SaveChange(component);
+            RefreshPreview();
         }
 
         static void SaveChange(Component component)

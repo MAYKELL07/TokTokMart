@@ -32,6 +32,8 @@ namespace GokilKisah
             float stocking=focus==ShiftFocus.Restock?.50f:focus==ShiftFocus.Cleanup?.15f:focus==ShiftFocus.Rush?.20f:.25f;
             serve=Mathf.Max(3,Mathf.RoundToInt(tasks*service));stock=Mathf.Max(1,Mathf.RoundToInt(tasks*stocking));
             clean=Mathf.Max(1,tasks-serve-stock);stock=Mathf.Max(1,tasks-serve-clean);
+            if (level <= 2) stock = 0;
+            if (level == 1) clean = 0;
             workloadSeconds=serve*8+stock*16+clean*12;
             duration = Mathf.Max(136 + Mathf.Min(level - 1, 4) * 15, workloadSeconds * 1.12f + 24)
                 + (level % 5 == 0 ? 32 : focus == ShiftFocus.Rush && level > 4 ? -10 : 0);

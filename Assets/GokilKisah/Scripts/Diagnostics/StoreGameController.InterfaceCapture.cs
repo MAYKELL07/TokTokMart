@@ -16,7 +16,7 @@ namespace GokilKisah
             player=new Vector2(637,352);yield return Shot(folder,"03_In_Front_Of_Shelf");
             player=new Vector2(760,710);settingsTab=0;SetSettingsOpen(true);yield return Shot(folder,"04_Audio_Settings");
             settingsTab=1;yield return Shot(folder,"05_Display_Settings");
-            settingsTab=3;yield return Shot(folder,"06_Boss_Practice_Settings");
+            settingsTab=2;yield return Shot(folder,"06_Gameplay_Settings");
             SetSettingsOpen(false);
             carryingCrate=true;player=ShelfPoint(4);BeginSkill(0,4);skillClock=.7f;yield return Shot(folder,"08_Timing_Task");
             skillType=-1;ResetRun(Encounter.Store);float savedTextScale=textScale;textScale=1.15f;

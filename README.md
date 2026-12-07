@@ -5,8 +5,8 @@ TokTokMart is a shop-management game with 32 campaign shifts. Serve customers, r
 Open **TokTokMart** in Unity Hub with **Unity 6.3 LTS (6000.3.9f1)**. Open [the gameplay scene](Assets/GokilKisah/Scenes/MainShop.unity) and press Play.
 
 - **WASD** or arrow keys to move, **Shift** to sprint, **E** or **Space** to interact, and **Esc** for settings.
-- **1**, **2**, and **3** order your partner to cover the till, restock, or mop. While restocking, the same keys place packs.
-- **Boss Practice** on the title screen lets you play any of the four existing encounters without spending campaign progress.
+- Walk up to your helper and press **E**. In the dialog, choose **1** for Till, **2** for Mop, or **3** for Restock. While stocking a shelf yourself, the number keys place packs.
+- Shifts 1-3 open with illustrated tutorials for checkout, mopping, and restocking. Boss shifts show how to handle their encounter before the shop opens.
 - Enable touch controls under **Settings → Gameplay**.
 - **TokTokMart → UI → Open UI Layout Editor** previews the menus, punch cards, HUD, and editable task layouts. See [Editing the UI](UI-ADJUSTMENTS.md).
 - Use **File → Build Profiles** to configure a player build.

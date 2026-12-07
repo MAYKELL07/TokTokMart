@@ -7,14 +7,30 @@ namespace GokilKisah
     {
         Font arcadeFont;
         readonly Dictionary<int,GUIStyle> arcadeStyles=new Dictionary<int,GUIStyle>();
-        static readonly Color arcadeNavy=new Color(.10f,.19f,.23f),arcadeCream=new Color(1,.97f,.87f),arcadeCoral=new Color(.94f,.39f,.29f),arcadeGold=new Color(1,.79f,.27f),arcadeTeal=new Color(.13f,.57f,.51f);
+        static readonly Color arcadeNavy = new Color32(24, 48, 52, 255);
+        static readonly Color arcadeCream = new Color32(255, 246, 222, 255);
+        static readonly Color arcadeLinen = new Color32(231, 227, 207, 255);
+        static readonly Color arcadeCoral = new Color32(166, 57, 49, 255);
+        static readonly Color arcadeGold = new Color32(248, 193, 79, 255);
+        static readonly Color arcadeTeal = new Color32(27, 106, 91, 255);
+        static readonly Color arcadeMint = new Color32(149, 221, 184, 255);
+        static readonly Color arcadeAlertText = new Color32(255, 161, 142, 255);
         readonly Dictionary<string,Texture2D> arcadeIcons=new Dictionary<string,Texture2D>();
+        GUIStyle ArcadeStyle(int size, TextAnchor align)
+        {
+            if (!arcadeFont) arcadeFont = Resources.Load<Font>("Fonts/Bigbesty") ?? Resources.Load<Font>("Fonts/LilitaOne-Regular");
+            int key = size * 10 + (int)align;
+            if (!arcadeStyles.TryGetValue(key, out var style))
+            {
+                style = new GUIStyle { font = arcadeFont ? arcadeFont : boldFont, fontSize = size, alignment = align, wordWrap = false };
+                arcadeStyles[key] = style;
+            }
+            return style;
+        }
+
         void ArcadeText(Rect r,string value,int size,Color color,TextAnchor align=TextAnchor.MiddleLeft,bool outline=false,string uiKey="")
         {using(NativeUiScope(uiKey,"ArcadeText: "+value)){
-            if(!arcadeFont)arcadeFont=Resources.Load<Font>("Fonts/Bigbesty") ?? Resources.Load<Font>("Fonts/LilitaOne-Regular");
-            int key=size*10+(int)align;
-            if(!arcadeStyles.TryGetValue(key,out var style))
-            {style=new GUIStyle{font=arcadeFont?arcadeFont:boldFont,fontSize=size,alignment=align,wordWrap=false};arcadeStyles[key]=style;}
+            var style = ArcadeStyle(size, align);
             if(outline)
             {
                 style.normal.textColor=arcadeNavy;
@@ -39,6 +55,7 @@ namespace GokilKisah
         {
             if(arcadeIcons.TryGetValue(kind,out var texture))return texture;
             texture=new Texture2D(96,96,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear};
+            if (kind.StartsWith("arrow", System.StringComparison.Ordinal)) texture.name = kind;
             for(int y=0;y<96;y++)for(int x=0;x<96;x++)
             {
                 var p=new Vector2(x,y);float a=0;
@@ -66,6 +83,21 @@ namespace GokilKisah
                 {
                     a=IconLine(p,new Vector2(18,65),new Vector2(78,65),4);a=Mathf.Max(a,IconLine(p,new Vector2(25,65),new Vector2(30,35),4));a=Mathf.Max(a,IconLine(p,new Vector2(30,35),new Vector2(69,35),4));a=Mathf.Max(a,IconLine(p,new Vector2(69,35),new Vector2(77,65),4));
                     a=Mathf.Max(a,Mathf.Clamp01(7-(p-new Vector2(34,20)).magnitude));a=Mathf.Max(a,Mathf.Clamp01(7-(p-new Vector2(67,20)).magnitude));a=Mathf.Max(a,IconLine(p,new Vector2(18,65),new Vector2(10,77),4));
+                }
+                else if (kind is "arrowDown" or "arrowOutline" or "arrowUp" or "arrowLeft" or "arrowRight")
+                {
+                    p = kind switch
+                    {
+                        "arrowUp" => new Vector2(p.x, 95 - p.y),
+                        "arrowLeft" => new Vector2(p.y, p.x),
+                        "arrowRight" => new Vector2(p.y, 95 - p.x),
+                        _ => p
+                    };
+                    float stroke = kind == "arrowOutline" ? 13 : 8;
+                    var tip = new Vector2(48, 20);
+                    a = IconLine(p, new Vector2(48, 82), tip, stroke);
+                    a = Mathf.Max(a, IconLine(p, new Vector2(23, 45), tip, stroke));
+                    a = Mathf.Max(a, IconLine(p, new Vector2(73, 45), tip, stroke));
                 }
                 else if(kind=="pause")a=Mathf.Max(IconBox(p,27,23,13,50),IconBox(p,56,23,13,50));
                 else if(kind=="check")a=Mathf.Max(IconLine(p,new Vector2(18,46),new Vector2(38,26),6),IconLine(p,new Vector2(38,26),new Vector2(78,72),6));
@@ -206,62 +238,115 @@ namespace GokilKisah
             if(UiButton(new Rect(400,780,510,72),levelWon?"NEXT SHIFT  "+(CurrentLevel+1):"GIVE IT ANOTHER GO",arcadeGold,28, uiKey:"ArcadeInterface_16313"))BeginCampaignLevel(levelWon?CurrentLevel+1:CurrentLevel,campaignPersistence);
             if(UiButton(new Rect(930,780,270,72),"MAIN MENU",arcadeCream,24, uiKey:"ArcadeInterface_16517"))ReturnToMainMenu();
         }}
+        static readonly Color taskHeader = new Color32(220, 220, 223, 255);
+        static readonly Color tillCasing = new Color32(33, 136, 126, 255);
+        static readonly Color taskBorder = new Color32(25, 31, 35, 255);
+
         void DrawSkill()
         {
-            if(skillType==0)return; // The EventSystem handles drag and drop on the restock panel.
-            using(NativeUiScope("DrawSkill" + skillType,"DrawSkill")){
-            if(skillType==1){DrawCashier();return;}
-            Shade(uiKey:"ArcadeInterface_16708");Sticker(new Rect(392,227,816,443),arcadeCream,true,6, uiKey:"ArcadeInterface_16716");
-            Panel(new Rect(398,233,804,90),arcadeCoral, uiKey:"ArcadeInterface_16783");
-            using(NativeUiScope("ArcadeInterface_16864","Mop"))
-                EditableTexture(new Rect(438,247,42,66),GameArtLibrary.ShiftArtwork("Mop").texture,ScaleMode.ScaleToFit);
-            ArcadeText(new Rect(505,245,650,67),"MAKE IT SPARKLE!",36,arcadeCream, uiKey:"ArcadeInterface_16948");
-            DrawTaskCountdown(new Rect(439,325,722,22));DrawTaskDrive();
-            int required=MopHitsRequired;
-            for(int i=0;i<required;i++)
+            if (skillType == 0) return;
+            using (NativeUiScope("DrawSkill" + skillType, "DrawSkill"))
+            using (RuntimeUiScope("TaskLayout", "Minigame layout"))
             {
-                var r=new Rect(698+i*58-required*29,354,46,46);
-                Sticker(r,Color.white,false,3,uiKey:"ArcadeInterface_17219",
-                    artwork:GameArtLibrary.ShiftArtwork(i<taskCombo?"CleanChecked":"CleanEmpty"));
-                if(i>=taskCombo)ArcadeText(r,(i+1).ToString(),22,arcadeNavy,TextAnchor.MiddleCenter,uiKey:"ArcadeInterface_17395");
+                if (skillType == 1) { DrawCashier(); return; }
+
+                Shade("Backdrop");
+                Sticker(new Rect(449, 254, 702, 402), arcadeCream, false, 5, "Board");
+                Sticker(new Rect(420, 234, 760, 76), taskHeader, false, 5, "Header");
+                ArcadeText(new Rect(473, 248, 631, 47), "MAKE IT SPARKLE!", 37, taskBorder,
+                    TextAnchor.MiddleCenter, uiKey: "Title");
+                ArtImage(new Rect(1000, 254, 30, 38), "PuddleIcon01", "Drop");
+
+                DrawTaskCountdown(new Rect(506, 321, 588, 20));
+                const float trackX = 510, trackWidth = 580;
+                Panel(new Rect(trackX, 367, trackWidth, 55), Color.white, uiKey: "Track",
+                    artwork: GameArtLibrary.ShiftArtwork("CleanTrack"));
+                const float inside = trackWidth - 24;
+                Panel(new Rect(trackX + 12 + inside * (SkillZoneCenter() - SkillZoneHalf()), 377,
+                    inside * SkillZoneHalf() * 2, 35), Color.white, uiKey: "Zone",
+                    artwork: GameArtLibrary.ShiftArtwork("CleanZone"));
+                Panel(new Rect(trackX + 12 + inside * SkillMarker() - 10, 359, 20, 70),
+                    Time.unscaledTime < skillFlash ? arcadeCoral : Color.white, uiKey: "Marker",
+                    artwork: GameArtLibrary.ShiftArtwork("CleanMarker"));
+
+                int required = MopHitsRequired;
+                for (int i = 0; i < required; i++)
+                    Panel(new Rect(800 - required * 30 + i * 60 + 6, 452, 48, 48), Color.white, uiKey: "Stroke",
+                        artwork: GameArtLibrary.ShiftArtwork(i < taskCombo ? "CleanChecked" : "CleanEmpty"));
+                if (taskFeedback.Length > 0)
+                    Text(new Rect(495, 505, 610, 34), taskFeedback, 21, taskFeedbackFailed ? arcadeCoral : arcadeTeal,
+                        FontStyle.Bold, TextAnchor.MiddleCenter, "Feedback");
+
+                if (!MobileInterface)
+                    ArcadeText(new Rect(467, 570, 176, 35), "[SPACE / E]", 20, arcadeTeal, TextAnchor.MiddleCenter, uiKey: "Shortcut");
+                GUI.enabled = !replay;
+                if (UiButton(new Rect(647, 550, 302, 82), "DO IT", arcadeGold, 28, "DoIt", art: "CleanButton")) AttemptSkill();
+                if (UiButton(new Rect(972, 575, 136, 49), "CANCEL", arcadeCream, 19, "Cancel", art: "CleanCancel")) CancelCurrentTask();
+                GUI.enabled = true;
             }
-            ArcadeText(new Rect(428,408,744,34),MobileInterface ? "Tap DO IT when the marker crosses green." : "Press E / SPACE when the marker crosses green.",23,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_17491");
-            Sticker(new Rect(439,465,722,43),Color.white,false,4,uiKey:"ArcadeInterface_17631",artwork:GameArtLibrary.ShiftArtwork("CleanTrack"));
-            Panel(new Rect(446+708*(SkillZoneCenter()-SkillZoneHalf()),471,708*SkillZoneHalf()*2,31),Color.white,uiKey:"ArcadeInterface_17712",artwork:GameArtLibrary.ShiftArtwork("CleanZone"));
-            Sticker(new Rect(446+SkillMarker()*708-9,454,18,65),Time.unscaledTime<skillFlash?arcadeCoral:Color.white,false,2,uiKey:"ArcadeInterface_17826",artwork:GameArtLibrary.ShiftArtwork("CleanMarker"));
-            GUI.enabled=!replay;
-            if(UiButton(new Rect(439,563,487,64),"DO IT",arcadeGold,28,uiKey:"ArcadeInterface_17988",art:"CleanButton"))AttemptSkill();
-            if(UiButton(new Rect(946,563,215,64),"CANCEL",arcadeCream,24,uiKey:"ArcadeInterface_18087",art:"CleanCancel"))CancelCurrentTask();
-            GUI.enabled=true;
-            if(taskFeedback.Length>0)Text(new Rect(445,524,710,28),taskFeedback,18,taskFeedbackFailed?arcadeCoral:arcadeTeal,FontStyle.Bold,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_18257");
-        }}
+        }
+
         void DrawCashier()
-        {using(NativeUiScope("DrawCashier","DrawCashier")){
-            Shade(uiKey:"ArcadeInterface_18414");Sticker(new Rect(325,139,950,622),arcadeNavy,true,6, uiKey:"ArcadeInterface_18422");
-            Sticker(new Rect(343,158,397,582),arcadeCream,false,3, uiKey:"ArcadeInterface_18488");
-            Icon(new Rect(497,172,72,72),"serve",arcadeTeal, uiKey:"ArcadeInterface_18556");
-            ArcadeText(new Rect(368,242,347,47),"CUSTOMER RECEIPT",29,arcadeNavy,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_18618");
-            ArcadeText(new Rect(368,289,347,28),WholeRinggitCheckout?"ADD UP THE WHOLE RINGGIT":"ADD UP THE RINGGIT AND SEN",16,arcadeTeal,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_18725");
-            for(int x=372;x<710;x+=17)Fill(new Rect(x,331,8,2),new Color(.60f,.65f,.59f), uiKey:"ArcadeInterface_18869");
-            Text(new Rect(372,347,224,197),receiptItemsText,21,arcadeNavy, uiKey:"ArcadeInterface_19023");
-            Text(new Rect(599,347,112,197),receiptPricesText,21,arcadeNavy,FontStyle.Normal,TextAnchor.UpperRight, uiKey:"ArcadeInterface_19106");
-            DrawTaskCountdown(new Rect(372,558,338,16));
-            if(taskFeedback.Length>0)Text(new Rect(371,608,340,66),taskFeedback,19,arcadeCoral,FontStyle.Bold, uiKey:"ArcadeInterface_19263");
-            if(UiButton(new Rect(372,678,338,43),"CANCEL",new Color(.83f,.87f,.79f),19,uiKey:"ArcadeInterface_19353",art:"CheckoutCancel"))CancelCurrentTask();
-            Sticker(new Rect(762,158,492,582),new Color(.33f,.65f,.60f),false,3, uiKey:"ArcadeInterface_19460");
-            ArcadeText(new Rect(785,174,446,42),"TOKTOK TILL",30,arcadeCream,TextAnchor.MiddleCenter, uiKey:"ArcadeInterface_19542");
-            Sticker(new Rect(785,228,446,83),Time.unscaledTime<skillFlash?arcadeCoral:arcadeNavy,false,4, uiKey:"ArcadeInterface_19645");
-            ArcadeText(new Rect(800,240,413,59),"RM "+(priceEntry.Length==0?(WholeRinggitCheckout?"0":"0.00"):priceEntry),40,arcadeGold,TextAnchor.MiddleRight, uiKey:"ArcadeInterface_19752");
-            string[] keys={"7","8","9","4","5","6","1","2","3",WholeRinggitCheckout?"-":".","0","DEL"};
-            for(int i=0;i<12;i++)
+        {
+            using (NativeUiScope("DrawCashier", "Checkout"))
             {
-                GUI.enabled=!replay&&(i!=9||!WholeRinggitCheckout);
-                if(UiButton(new Rect(785+i%3*152,331+i/3*72,141,60),keys[i],i==11?arcadeCoral:arcadeCream,29, uiKey:"ArcadeInterface_20009"))
-            {if(i==9)EnterPricePoint();else if(i==11){if(priceEntry.Length>0)priceEntry=priceEntry.Substring(0,priceEntry.Length-1);}else EnterPriceDigit(keys[i][0]);}
+                Shade("Backdrop");
+                Sticker(new Rect(382, 179, 836, 542), arcadeNavy, false, 6, "Counter");
+                Sticker(new Rect(407, 201, 353, 493), arcadeCream, false, 5, "Receipt");
+                Sticker(new Rect(407, 201, 353, 61), taskHeader, false, 4, "ReceiptHeader");
+                ArcadeText(new Rect(424, 209, 319, 45), "CUSTOMER RECEIPT", 28, taskBorder,
+                    TextAnchor.MiddleCenter, uiKey: "ReceiptTitle");
+                for (int i = 0; i < 19; i++)
+                    Fill(new Rect(429 + i * 16, 276, 8, 2), arcadeNavy, "ReceiptRule");
+                Text(new Rect(429, 290, 211, 204), receiptItemsText, 21, arcadeNavy, uiKey: "Items");
+                Text(new Rect(641, 290, 94, 204), receiptPricesText, 21, arcadeNavy, FontStyle.Normal,
+                    TextAnchor.UpperRight, "Prices");
+                Text(new Rect(429, 513, 310, 45),
+                    string.IsNullOrEmpty(taskFeedback) ? (WholeRinggitCheckout ? "ADD UP THE WHOLE RINGGIT" : "ADD UP THE RINGGIT AND SEN") : taskFeedback,
+                    19, taskFeedbackFailed ? arcadeCoral : arcadeTeal, FontStyle.Bold, TextAnchor.MiddleRight, "ReceiptHint");
+                DrawTaskCountdown(new Rect(429, 568, 309, 23));
+                if (UiButton(new Rect(516, 620, 135, 49), "CANCEL", arcadeCream, 19, "Cancel", art: "CheckoutCancel"))
+                    CancelCurrentTask();
+
+                Sticker(new Rect(787, 590, 405, 97), taskBorder, false, 5, "Drawer");
+                for (int i = 0; i < 5; i++)
+                {
+                    Panel(new Rect(806 + 73 * i, 638, 62, 39), new Color32(66, 67, 68, 255), uiKey: "Tray");
+                    Fill(new Rect(827 + 73 * i, 644, 20, 3), taskHeader, "TrayHandle");
+                }
+                Sticker(new Rect(785, 221, 410, 399), tillCasing, false, 4, "Till");
+                Panel(new Rect(866, 202, 248, 42), arcadeNavy, uiKey: "TillLabel");
+                ArcadeText(new Rect(866, 204, 248, 39), "TOKTOK TILL", 26, arcadeCream,
+                    TextAnchor.MiddleCenter, uiKey: "TillTitle");
+                Panel(new Rect(805, 256, 370, 59),
+                    Time.unscaledTime < skillFlash ? arcadeCoral : arcadeNavy, uiKey: "Display");
+                ArcadeText(new Rect(818, 260, 345, 53),
+                    "RM " + (priceEntry.Length == 0 ? (WholeRinggitCheckout ? "0" : "0.00") : priceEntry),
+                    33, arcadeGold, TextAnchor.MiddleRight, uiKey: "Amount");
+
+                string[] keys = { "7", "8", "9", "4", "5", "6", "1", "2", "3", WholeRinggitCheckout ? "–" : ".", "0", "DEL" };
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    GUI.enabled = !replay && (i != 9 || !WholeRinggitCheckout);
+                    var keyColor = i == 11 ? (Color)new Color32(249, 179, 178, 255) : taskHeader;
+                    if (!UiButton(new Rect(805 + i % 3 * 125, 328 + i / 3 * 51, 120, 44),
+                            keys[i], keyColor, 21, "Key" + i)) continue;
+                    if (i == 9) EnterPricePoint();
+                    else if (i == 11)
+                    {
+                        if (priceEntry.Length > 0) priceEntry = priceEntry.Substring(0, priceEntry.Length - 1);
+                    }
+                    else EnterPriceDigit(keys[i][0]);
+                }
+
+                GUI.enabled = !replay;
+                if (UiButton(new Rect(891, 535, 196, 55), "CHARGE", arcadeGold, 24, "Charge", art: "CheckoutCharge"))
+                    SubmitPrice();
+                GUI.enabled = true;
+                if (!MobileInterface)
+                    ArcadeText(new Rect(1089, 546, 88, 33), "[ENTER]", 17, arcadeNavy,
+                        TextAnchor.MiddleCenter, uiKey: "Shortcut");
             }
-            GUI.enabled=!replay;
-            if(UiButton(new Rect(785,637,446,68),"CHARGE",arcadeGold,28,uiKey:"ArcadeInterface_20284",art:"CheckoutCharge"))SubmitPrice();
-            GUI.enabled=true;
-        }}
+        }
     }
 }

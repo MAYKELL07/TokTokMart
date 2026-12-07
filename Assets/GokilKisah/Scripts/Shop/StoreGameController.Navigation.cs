@@ -39,6 +39,7 @@ namespace GokilKisah
             foreach(var c in blockingShapes)if(c)c.transform.hasChanged=false;
             shop.walkableArea.transform.hasChanged=false;if(shop.storageArea)shop.storageArea.transform.hasChanged=false;
             navigationOpen=null;navigationEdges=null;navigationFlows.Clear();geometryPollAt=Time.unscaledTime+.5f;
+            minimapFloorDirty = true;
         }
         bool CachedSceneWalkable(Vector2 p)
         {

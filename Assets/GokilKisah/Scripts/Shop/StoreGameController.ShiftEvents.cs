@@ -118,7 +118,7 @@ namespace GokilKisah
         void DrawShopTaskMarkers()
         {
             const float nearby = 178 * 178;
-            for (int i = 0; i < sceneShelves.Length; i++)
+            for (int i = 0; RestockingUnlocked && i < sceneShelves.Length; i++)
             {
                 Vector2 point = ShelfPoint(i);
                 if (shelfStock[i] <= Mathf.Max(1, ShelfCapacity(i) / 4) && (player - point).sqrMagnitude < nearby)

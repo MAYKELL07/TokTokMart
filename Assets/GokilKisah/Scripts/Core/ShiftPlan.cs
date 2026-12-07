@@ -23,9 +23,9 @@ namespace GokilKisah
 
         static readonly ShiftPlan[] Campaign =
         {
-            new("Welcome Shift", "Start with a crate, ring up three shoppers, and mop a spill.", ArrivalPattern.Steady, 2, 1, 0),
-            new("Lunch Rush", "Express baskets arrive in pairs. Stay near the till.", ArrivalPattern.Pairs, 2, 1, 2),
-            new("Stock Up", "Shelves start low. Refill the busiest aisle first.", ArrivalPattern.EarlyRush, 2, 1, 4),
+            new("Welcome Shift", "Learn checkout. Add up the receipt, enter the total, then press Charge.", ArrivalPattern.Steady, 2, 0, 0),
+            new("Lunch Rush", "Learn to mop. Start at the spill and hit the green zone four times.", ArrivalPattern.Pairs, 2, 1, 2),
+            new("Stock Up", "Learn to restock. Grab a crate and drag products into the empty shelf slots.", ArrivalPattern.EarlyRush, 2, 1, 4),
             new("Mop Up", "Wet aisles slow shoppers. Clear the first two puddles before the rush.", ArrivalPattern.LateRush, 3, 2, 1),
             new("Little Troublemakers", "Open up, then watch the door. The first boss is on its way.", ArrivalPattern.Steady, 2, 1, 5),
             new("After-School Swarm", "Short waves of shoppers leave time to recover between surges.", ArrivalPattern.Waves, 3, 2, 2),
