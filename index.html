@@ -86,9 +86,9 @@
         }
 
         const config = {
-            dataUrl: "Build/Web.data.unityweb",
-            frameworkUrl: "Build/Web.framework.js.unityweb",
-            codeUrl: "Build/Web.wasm.unityweb",
+            dataUrl: "Build-9026dab1ef-a4eddd8e9d/Web.data.unityweb",
+            frameworkUrl: "Build-9026dab1ef-a4eddd8e9d/Web.framework.js.unityweb",
+            codeUrl: "Build-9026dab1ef-a4eddd8e9d/Web.wasm.unityweb",
             streamingAssetsUrl: "StreamingAssets",
             companyName: "TokTokMart",
             productName: "TokTokMart",
@@ -104,7 +104,7 @@
         }
 
         const loader = document.createElement("script");
-        loader.src = "Build/Web.loader.js";
+        loader.src = "Build-9026dab1ef-a4eddd8e9d/Web.loader.js";
         loader.onload = () => {
             createUnityInstance(canvas, config, value => { progressBar.value = value; })
                 .then(() => { loading.hidden = true; })
