@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Run a little shop through 32 chaotic shifts. Play TokTokMart in your browser.">
+    <link rel="icon" href="data:,">
+    <title>TokTokMart</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #101d20;
+            color: #f8edd2;
+            font: 1rem/1.4 system-ui, sans-serif;
+        }
+        main {
+            height: 100vh;
+            height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                env(safe-area-inset-bottom) env(safe-area-inset-left);
+            container-type: size;
+        }
+        #game {
+            position: relative;
+            width: min(100vw, calc(100vh * 16 / 9));
+            width: min(100cqw, calc(100cqh * 16 / 9));
+            aspect-ratio: 16 / 9;
+            background: #192d30;
+        }
+        canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        #loading {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            background: #192d30;
+            padding: 1rem;
+        }
+        #loading[hidden] { display: none; }
+        progress { width: min(15rem, 65vw); accent-color: #edb966; }
+        #rotate { display: none; }
+        @media (orientation: portrait) and (pointer: coarse) {
+            #rotate { display: block; position: absolute; top: 12%; padding: 0 1rem; text-align: center; }
+        }
+        #banner {
+            position: absolute;
+            bottom: .75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 90%;
+            padding: .5rem .75rem;
+            border-radius: .3rem;
+            background: #101d20;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <p id="rotate">Rotate your phone to landscape for larger controls.</p>
+        <div id="game">
+            <canvas id="unity-canvas" tabindex="0" aria-label="TokTokMart game"></canvas>
+            <div id="loading" role="status">
+                <label for="progress">Loading TokTokMart…</label>
+                <progress id="progress" max="1" value="0"></progress>
+            </div>
+            <div id="banner" role="status" hidden></div>
+        </div>
+    </main>
+    <script>
+        const canvas = document.querySelector("#unity-canvas");
+        const loading = document.querySelector("#loading");
+        const progressBar = document.querySelector("#progress");
+        const banner = document.querySelector("#banner");
+        let bannerTimeout;
+
+        function showBanner(message, type) {
+            clearTimeout(bannerTimeout);
+            banner.textContent = message;
+            banner.hidden = false;
+            if (type !== "error") bannerTimeout = setTimeout(() => { banner.hidden = true; }, 5000);
+        }
+
+        const config = {
+            dataUrl: "Build/Web.data.unityweb",
+            frameworkUrl: "Build/Web.framework.js.unityweb",
+            codeUrl: "Build/Web.wasm.unityweb",
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "TokTokMart",
+            productName: "TokTokMart",
+            productVersion: "0.6.0-alpha.1",
+            devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+            showBanner
+        };
+
+        function loadFailed(error) {
+            loading.hidden = true;
+            showBanner("TokTokMart could not start. Refresh the page to try again.", "error");
+            console.error(error);
+        }
+
+        const loader = document.createElement("script");
+        loader.src = "Build/Web.loader.js";
+        loader.onload = () => {
+            createUnityInstance(canvas, config, value => { progressBar.value = value; })
+                .then(() => { loading.hidden = true; })
+                .catch(loadFailed);
+        };
+        loader.onerror = loadFailed;
+        document.body.appendChild(loader);
+    </script>
+</body>
+</html>
